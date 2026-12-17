@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bab III Pembahasan - Konfigurasi MikroTik &amp; Debian 12</title>
+    <title>Portal Materi - Konfigurasi MikroTik &amp; Debian 12</title>
     <script>
         (function () {
             const savedTheme = localStorage.getItem('theme');
@@ -21,19 +21,11 @@
             --bg-light: #f8fafc;
             --surface: #ffffff;
             --card-bg: #f8fafc;
-            --table-stripe: #f1f5f9;
-            --inline-code-bg: #f1f5f9;
-            --inline-code-text: #0f172a;
             --badge-bg: #dbeafe;
-            --highlight-bg: #eff6ff;
-            --sidebar-text: #e2e8f0;
-            --sidebar-heading: #93c5fd;
             --text-dark: #1e293b;
             --text-muted: #64748b;
-            --code-bg: #0f172a;
-            --code-text: #e2e8f0;
             --border: #e2e8f0;
-            --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
         }
 
         [data-theme="dark"] {
@@ -43,19 +35,11 @@
             --bg-light: #090d16;
             --surface: #111827;
             --card-bg: #172033;
-            --table-stripe: #172033;
-            --inline-code-bg: #1e293b;
-            --inline-code-text: #7dd3fc;
             --badge-bg: rgba(59, 130, 246, 0.18);
-            --highlight-bg: rgba(37, 99, 235, 0.14);
-            --sidebar-text: #cbd5e1;
-            --sidebar-heading: #60a5fa;
             --text-dark: #f1f5f9;
             --text-muted: #94a3b8;
-            --code-bg: #060911;
-            --code-text: #e2e8f0;
             --border: #1e293b;
-            --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+            --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
         }
 
         * {
@@ -65,136 +49,46 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
-        html {
-            scroll-behavior: smooth;
-        }
-
         body {
             background-color: var(--bg-light);
             color: var(--text-dark);
             line-height: 1.6;
-            display: flex;
             min-height: 100vh;
+            padding: 36px 20px;
             transition: background-color 0.25s ease, color 0.25s ease;
         }
 
-        /* Sidebar Navigation */
-        nav {
-            width: 280px;
-            background: var(--primary);
-            color: white;
-            position: fixed;
-            top: 0;
-            left: 0;
-            height: 100vh;
-            overflow-y: auto;
-            padding: 20px;
-            transition: transform 0.3s ease, background-color 0.25s ease;
-            z-index: 1000;
-            border-right: 1px solid rgba(255, 255, 255, 0.08);
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
         }
 
-        nav h2 {
-            font-size: 1.1rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-            padding-bottom: 15px;
-            margin-bottom: 15px;
-            color: var(--sidebar-heading);
-        }
-
-        nav ul {
-            list-style: none;
-        }
-
-        nav ul li {
-            margin-bottom: 8px;
-        }
-
-        nav ul li a {
-            color: var(--sidebar-text);
-            text-decoration: none;
-            font-size: 0.9rem;
-            display: block;
-            padding: 8px 12px;
-            border-radius: 6px;
-            transition: background 0.2s;
-        }
-
-        nav ul li a:hover,
-        nav ul li a.active {
-            background: var(--secondary);
-            color: white;
-            font-weight: 600;
-        }
-
-        nav ul ul {
-            margin-left: 15px;
-            margin-top: 5px;
-            border-left: 1px solid rgba(255, 255, 255, 0.2);
-            padding-left: 10px;
-        }
-
-        nav ul ul li a {
-            font-size: 0.82rem;
-            padding: 5px 10px;
-        }
-
-        /* Mobile Toggle Button */
-        .menu-toggle {
-            display: none;
-            position: fixed;
-            top: 16px;
-            right: 16px;
-            z-index: 1100;
-            background: var(--secondary);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 14px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            box-shadow: var(--shadow);
-        }
-
-        /* Main Content */
-        main {
-            margin-left: 280px;
-            flex: 1;
-            padding: 40px;
-            max-width: 1100px;
-        }
-
-        header {
+        .hero {
             background: var(--surface);
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: var(--shadow);
-            margin-bottom: 30px;
+            border: 1px solid var(--border);
             border-left: 6px solid var(--secondary);
-            border-top: 1px solid var(--border);
-            border-right: 1px solid var(--border);
-            border-bottom: 1px solid var(--border);
-            transition: background-color 0.25s ease, border-color 0.25s ease;
+            border-radius: 14px;
+            padding: 32px;
+            box-shadow: var(--shadow);
+            margin-bottom: 32px;
         }
 
-        .header-top {
+        .hero-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
             flex-wrap: wrap;
-            margin-bottom: 12px;
+            margin-bottom: 14px;
         }
 
-        header .badge {
+        .badge {
             background: var(--badge-bg);
             color: var(--accent);
             padding: 5px 12px;
             border-radius: 20px;
             font-size: 0.8rem;
-            font-weight: bold;
-            display: inline-block;
+            font-weight: 700;
         }
 
         .theme-toggle {
@@ -209,597 +103,157 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
         }
 
         .theme-toggle:hover {
             border-color: var(--secondary);
-            background: var(--highlight-bg);
         }
 
-        .theme-toggle:active {
-            transform: scale(0.98);
-        }
-
-        header h1 {
-            font-size: 1.8rem;
+        .hero h1 {
+            font-size: 1.85rem;
             color: var(--accent);
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
 
-        header p {
+        .hero p {
             color: var(--text-muted);
-            font-size: 0.95rem;
+            font-size: 0.98rem;
         }
 
-        section {
-            background: var(--surface);
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: var(--shadow);
-            margin-bottom: 30px;
-            border: 1px solid var(--border);
-            transition: background-color 0.25s ease, border-color 0.25s ease;
-        }
-
-        h2.section-title {
-            color: var(--accent);
-            font-size: 1.4rem;
-            border-bottom: 2px solid var(--border);
-            padding-bottom: 10px;
-            margin-bottom: 20px;
-        }
-
-        h3 {
-            color: var(--secondary);
+        .section-heading {
             font-size: 1.15rem;
-            margin: 22px 0 12px 0;
-        }
-
-        h4.sub-file-title {
             color: var(--text-dark);
-            font-size: 1rem;
-            margin: 18px 0 8px 0;
-        }
-
-        p {
-            margin-bottom: 14px;
-            text-align: justify;
-        }
-
-        ul.step-list,
-        ol.step-list {
-            margin-left: 22px;
             margin-bottom: 16px;
         }
 
-        ul.step-list li,
-        ol.step-list li {
+        .chapter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 22px;
+            margin-bottom: 36px;
+        }
+
+        .chapter-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .chapter-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--secondary);
+        }
+
+        .chapter-num {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--accent);
             margin-bottom: 8px;
         }
 
-        ul.step-list ul {
-            margin-top: 6px;
-            margin-left: 20px;
-        }
-
-        /* Grid Cards */
-        .grid-2 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            margin-top: 15px;
-        }
-
-        .card {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            padding: 20px;
-            border-radius: 8px;
-            transition: background-color 0.25s ease, border-color 0.25s ease;
-        }
-
-        .card h4 {
-            color: var(--accent);
+        .chapter-card h2 {
+            font-size: 1.25rem;
+            color: var(--text-dark);
             margin-bottom: 10px;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 6px;
         }
 
-        /* Tables */
-        .table-responsive {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 18px 0;
+        .chapter-card p {
+            color: var(--text-muted);
             font-size: 0.92rem;
+            margin-bottom: 20px;
         }
 
-        th,
-        td {
-            border: 1px solid var(--border);
-            padding: 12px 15px;
-            text-align: left;
-        }
-
-        th {
-            background-color: #1e3a8a;
+        .btn-open {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--secondary);
             color: #ffffff;
-        }
-
-        tr:nth-child(even) {
-            background-color: var(--table-stripe);
-        }
-
-        /* Terminal Code Blocks */
-        pre.terminal {
-            background: var(--code-bg);
-            color: var(--code-text);
-            padding: 16px 20px;
+            padding: 10px 16px;
             border-radius: 8px;
-            font-family: 'Consolas', 'Courier New', monospace;
-            font-size: 0.88rem;
-            overflow-x: auto;
-            margin: 10px 0 16px 0;
-            border-left: 4px solid var(--accent);
-            border-top: 1px solid var(--border);
-            border-right: 1px solid var(--border);
-            border-bottom: 1px solid var(--border);
-            line-height: 1.55;
-        }
-
-        code {
-            font-family: 'Consolas', 'Courier New', monospace;
-            background: var(--inline-code-bg);
-            color: var(--inline-code-text);
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 0.9em;
-        }
-
-        pre.terminal code {
-            background: transparent;
-            padding: 0;
-            color: inherit;
-        }
-
-        .highlight-box {
-            background: var(--highlight-bg);
-            border-left: 4px solid var(--secondary);
-            padding: 15px;
-            border-radius: 0 8px 8px 0;
-            margin: 15px 0;
-            font-size: 0.93rem;
+            font-size: 0.9rem;
+            font-weight: 600;
         }
 
         footer {
             text-align: center;
             color: var(--text-muted);
             font-size: 0.85rem;
-            padding: 20px 0;
-        }
-
-        @media (max-width: 768px) {
-            .menu-toggle {
-                display: block;
-            }
-
-            nav {
-                transform: translateX(-100%);
-            }
-
-            nav.open {
-                transform: translateX(0);
-            }
-
-            main {
-                margin-left: 0;
-                padding: 20px;
-                padding-top: 64px;
-            }
+            padding-top: 10px;
         }
     </style>
 </head>
 <body>
-
-    <button class="menu-toggle" type="button" aria-label="Buka Menu Navigasi" onclick="toggleNav()">☰ Menu</button>
-
-    <!-- SIDEBAR NAVIGASI -->
-    <nav id="sidebar">
-        <h2>BAB III PEMBAHASAN</h2>
-        <ul>
-            <li><a href="#topologi">A. Topologi Jaringan</a></li>
-            <li><a href="#alat-bahan">B. Alat dan Bahan</a></li>
-            <li>
-                <a href="#mikrotik">C. Konfigurasi MikroTik</a>
-                <ul>
-                    <li><a href="#mt-gateway">1. Sebagai Gateway</a></li>
-                    <li><a href="#mt-vlan">2. Sebagai VLAN</a></li>
-                    <li><a href="#mt-dhcp">3. Sebagai DHCP Server</a></li>
-                    <li><a href="#mt-hotspot">4. Sebagai Hotspot</a></li>
-                    <li><a href="#mt-blokir">5. Blokir Situs</a></li>
-                </ul>
-            </li>
-            <li><a href="#switch">D. Konfigurasi Switch</a></li>
-            <li><a href="#ap">E. Konfigurasi Access Point</a></li>
-            <li>
-                <a href="#debian">F. Instalasi &amp; Konfigurasi Debian 12</a>
-                <ul>
-                    <li><a href="#deb-install">1. Instalasi Awal</a></li>
-                    <li><a href="#deb-ssh">2. SSH Server</a></li>
-                    <li><a href="#deb-ftp">3. FTP Server</a></li>
-                    <li><a href="#deb-web">4. Web Server (Apache2)</a></li>
-                    <li><a href="#deb-dns">5. DNS Server (BIND9)</a></li>
-                </ul>
-            </li>
-        </ul>
-    </nav>
-
-    <!-- KONTEN UTAMA -->
-    <main>
-        <header>
-            <div class="header-top">
+    <div class="container">
+        <header class="hero">
+            <div class="hero-top">
                 <span class="badge">UJI KOMPETENSI KEAHLIAN • TKJ 2026/2027</span>
                 <button id="themeToggle" class="theme-toggle" type="button" aria-label="Ganti Mode Tema" onclick="toggleTheme()">
                     <span id="themeIcon">🌙</span>
                     <span id="themeLabel">Dark Mode</span>
                 </button>
             </div>
-            <h1>BAB III: PEMBAHASAN</h1>
-            <p>Konfigurasi Jaringan Hotspot Berbasis MikroTik Router untuk Optimalisasi DNS Server pada Debian 12 — Disusun oleh <strong>User</strong></p>
+            <h1>Konfigurasi Jaringan Hotspot Berbasis MikroTik Router untuk Optimalisasi DNS Server pada Debian 12</h1>
+            <p>Pilih bagian materi di bawah ini untuk membuka halaman pendahuluan, teori, panduan konfigurasi, maupun penutup — Disusun oleh <strong>User</strong>.</p>
         </header>
 
-        <!-- BAGIAN A: TOPOLOGI -->
-        <section id="topologi">
-            <h2 class="section-title">A. Topologi Jaringan</h2>
-            <p>Perancangan topologi jaringan menggambarkan hubungan antarperangkat yang digunakan dalam membangun sistem jaringan terintegrasi. Perangkat utama terdiri dari <strong>MikroTik RB941</strong>, <strong>Server Debian 12</strong>, <strong>Managed Switch</strong>, <strong>Access Point</strong>, <strong>PC Client</strong>, <strong>PC Remote</strong>, dan <strong>Smartphone Android</strong>.</p>
+        <h2 class="section-heading">Pilih Bagian Materi</h2>
 
-            <div class="grid-2">
-                <div class="card">
-                    <h4>Peran Perangkat Utama</h4>
-                    <ul class="step-list">
-                        <li><strong>MikroTik RB941:</strong> Pengatur lalu lintas jaringan (Gateway), DHCP, VLAN, Firewall, serta autentikasi Hotspot.</li>
-                        <li><strong>Server Debian 12:</strong> Penyedia layanan SSH Server, FTP Server, Web Server, dan DNS Server.</li>
-                    </ul>
+        <div class="chapter-grid">
+            <a class="chapter-card" href="bab1.html">
+                <div>
+                    <span class="chapter-num">Bagian 01 • Pendahuluan</span>
+                    <h2>BAB I: Pendahuluan</h2>
+                    <p>Latar belakang, rumusan masalah, batasan masalah, tujuan penulisan, manfaat makalah, dan sistematika penulisan.</p>
                 </div>
-                <div class="card">
-                    <h4>Distribusi &amp; Klien</h4>
-                    <ul class="step-list">
-                        <li><strong>Managed Switch:</strong> Pemisah segmen jaringan menggunakan VLAN 1 (DHCP) dan VLAN 2 (Static).</li>
-                        <li><strong>Access Point:</strong> Menyebarkan koneksi nirkabel (Wi-Fi) dengan halaman login Hotspot untuk Smartphone.</li>
-                    </ul>
+                <span class="btn-open">Buka Bab I <span>→</span></span>
+            </a>
+
+            <a class="chapter-card" href="bab2.html">
+                <div>
+                    <span class="chapter-num">Bagian 02 • Teori</span>
+                    <h2>BAB II: Landasan Teori</h2>
+                    <p>Pengertian jaringan, topologi, perangkat jaringan, pengkabelan, subnetting, OSI &amp; TCP/IP layer, IP address, sistem operasi, dan layanan server.</p>
                 </div>
-            </div>
-        </section>
+                <span class="btn-open">Buka Bab II <span>→</span></span>
+            </a>
 
-        <!-- BAGIAN B: ALAT DAN BAHAN -->
-        <section id="alat-bahan">
-            <h2 class="section-title">B. Alat dan Bahan yang Dibutuhkan</h2>
-            <div class="grid-2">
-                <div class="card">
-                    <h4>1. Komponen Hardware</h4>
-                    <ol class="step-list">
-                        <li>PC Server</li>
-                        <li>Router MikroTik RB941</li>
-                        <li>Managed Switch (TP-Link TL-SG105E)</li>
-                        <li>Access Point (TP-Link TL-WR840N)</li>
-                        <li>PC Client &amp; PC Remote</li>
-                        <li>Smartphone Android</li>
-                        <li>Kabel UTP &amp; Konektor RJ45</li>
-                    </ol>
+            <a class="chapter-card" href="bab3.html">
+                <div>
+                    <span class="chapter-num">Bagian 03 • Praktik &amp; Konfigurasi</span>
+                    <h2>BAB III: Pembahasan</h2>
+                    <p>Topologi, alat &amp; bahan, konfigurasi MikroTik (Gateway, VLAN, DHCP, Hotspot, Blokir Situs), Switch, Access Point, serta Debian 12 &amp; BIND9.</p>
                 </div>
-                <div class="card">
-                    <h4>2. Komponen Software</h4>
-                    <ol class="step-list">
-                        <li>Windows 10 &amp; Command Prompt (CMD)</li>
-                        <li>Debian 12 (ISO 12.11)</li>
-                        <li>Winbox &amp; Browser</li>
-                        <li>Oracle VM VirtualBox</li>
-                        <li>FileZilla Client</li>
-                        <li>Repository Resmi Debian (<code>deb.debian.org</code>)</li>
-                    </ol>
+                <span class="btn-open">Buka Bab III <span>→</span></span>
+            </a>
+
+            <a class="chapter-card" href="bab4.html">
+                <div>
+                    <span class="chapter-num">Bagian 04 • Penutup</span>
+                    <h2>BAB IV: Penutup</h2>
+                    <p>Kesimpulan hasil konfigurasi dan pengujian, saran pengembangan, serta daftar pustaka referensi materi.</p>
                 </div>
-            </div>
-        </section>
-
-        <!-- BAGIAN C: MIKROTIK -->
-        <section id="mikrotik">
-            <h2 class="section-title">C. Konfigurasi MikroTik</h2>
-
-            <h3 id="mt-gateway">1. Konfigurasi MikroTik sebagai Gateway</h3>
-            <ol class="step-list">
-                <li><strong>Reset Perangkat:</strong> Lakukan hard reset atau masuk via Winbox (MAC Address, user <code>admin</code> tanpa password) lalu pilih <strong>System → Reset Configuration</strong> (centang <em>No Default Configuration</em> dan <em>Do Not Backup</em>).</li>
-                <li><strong>Keamanan &amp; Identitas:</strong> Buat kata sandi baru, ubah <strong>System → Identity</strong> menjadi <code>MikroTik_User</code>, dan tambahkan user baru <code>user</code> dengan grup akses <code>Full</code>.</li>
-                <li><strong>Penamaan &amp; Alokasi IP Interface:</strong>
-                    <div class="table-responsive">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Interface</th>
-                                    <th>Nama Port</th>
-                                    <th>IP Address</th>
-                                    <th>Network</th>
-                                    <th>Keterangan</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td><code>ether1</code></td>
-                                    <td><code>ether1 (WAN)</code></td>
-                                    <td><code>192.168.141.112/23</code></td>
-                                    <td><code>192.168.140.0</code></td>
-                                    <td>Terhubung ke Internet / ISP</td>
-                                </tr>
-                                <tr>
-                                    <td><code>ether2</code></td>
-                                    <td><code>ether2 (console)</code></td>
-                                    <td><code>192.168.12.1/24</code></td>
-                                    <td><code>192.168.12.0</code></td>
-                                    <td>Terhubung ke PC Remote (IP PC: <code>192.168.12.2</code>)</td>
-                                </tr>
-                                <tr>
-                                    <td><code>ether3</code></td>
-                                    <td><code>ether3 (server)</code></td>
-                                    <td><code>192.168.13.1/29</code></td>
-                                    <td><code>192.168.13.0</code></td>
-                                    <td>Terhubung ke Server Debian 12</td>
-                                </tr>
-                                <tr>
-                                    <td><code>ether4</code></td>
-                                    <td><code>ether4 (LAN)</code></td>
-                                    <td><code>192.168.14.1/24</code></td>
-                                    <td><code>192.168.14.0</code></td>
-                                    <td>Terhubung ke Switch &amp; Access Point</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </li>
-                <li><strong>DNS, Routing &amp; NAT:</strong>
-                    <ul>
-                        <li><strong>IP → DNS:</strong> Masukkan server <code>192.168.140.1</code> dan <code>192.168.70.1</code>, centang <em>Allow Remote Requests</em>.</li>
-                        <li><strong>IP → Routes:</strong> Tambahkan Gateway <code>192.168.140.1</code> untuk tujuan <code>0.0.0.0/0</code>.</li>
-                        <li><strong>IP → Firewall → NAT:</strong> Chain <code>srcnat</code>, Out. Interface <code>ether1 (WAN)</code>, Action <code>masquerade</code>.</li>
-                    </ul>
-                </li>
-            </ol>
-
-            <h3 id="mt-vlan">2. Konfigurasi MikroTik sebagai VLAN</h3>
-            <p>Pada menu <strong>Interfaces → Tab VLAN</strong>, buat dua interface virtual di atas <code>ether4 (LAN)</code> beserta alokasi IP Address-nya:</p>
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Nama VLAN</th>
-                            <th>VLAN ID</th>
-                            <th>Interface Induk</th>
-                            <th>IP Address</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><code>vlan1-DHCP</code></td>
-                            <td><code>10</code></td>
-                            <td><code>ether4 (LAN)</code></td>
-                            <td><code>192.168.10.1/24</code></td>
-                        </tr>
-                        <tr>
-                            <td><code>vlan2-STATIC</code></td>
-                            <td><code>20</code></td>
-                            <td><code>ether4 (LAN)</code></td>
-                            <td><code>192.168.20.1/24</code></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <h3 id="mt-dhcp">3. Konfigurasi MikroTik sebagai DHCP Server</h3>
-            <ul class="step-list">
-                <li>Buka <strong>IP → DHCP Server → DHCP Setup</strong> pada interface <code>ether4 (LAN)</code>.</li>
-                <li><strong>Address Space:</strong> <code>192.168.14.0/24</code> | <strong>Gateway:</strong> <code>192.168.14.1</code>.</li>
-                <li><strong>Address Pool:</strong> <code>192.168.14.2 - 192.168.14.254</code> | <strong>Lease Time:</strong> <code>00:30:00</code>.</li>
-                <li><strong>DNS Servers:</strong> <code>192.168.140.1</code> dan <code>192.168.70.1</code>.</li>
-            </ul>
-
-            <h3 id="mt-hotspot">4. Konfigurasi MikroTik sebagai Hotspot</h3>
-            <ul class="step-list">
-                <li>Masuk ke <strong>IP → Hotspot → Hotspot Setup</strong> pada interface <code>ether4 (LAN)</code>.</li>
-                <li><strong>Local Address:</strong> <code>192.168.14.1/24</code> (centang <em>Masquerade Network</em>).</li>
-                <li><strong>Address Pool:</strong> <code>192.168.14.2 - 192.168.14.254</code> | <strong>SSL Certificate:</strong> <code>none</code> | <strong>SMTP:</strong> <code>0.0.0.0</code>.</li>
-                <li><strong>User Hotspot:</strong> Buat akun dengan username <code>user</code> dan password <code>123</code>.</li>
-            </ul>
-
-            <h3 id="mt-blokir">5. Konfigurasi MikroTik sebagai Blokir Situs</h3>
-            <p>Untuk memblokir akses ke situs <code>detik.com</code> pada jalur console:</p>
-            <ul class="step-list">
-                <li>Buka <strong>IP → Firewall → Filter Rules → Add (+)</strong>.</li>
-                <li><strong>Tab General:</strong> Chain <code>forward</code>, Out. Interface <code>ether2 (console)</code>.</li>
-                <li><strong>Tab Advanced:</strong> Isi kolom <em>Content</em> dengan <code>detik.com</code>.</li>
-                <li><strong>Tab Action:</strong> Pilih <code>drop</code>.</li>
-            </ul>
-            <div class="highlight-box">
-                <strong>Pengujian:</strong> Perintah <code>ping detik.com</code> di CMD menghasilkan <em>Request timed out</em> dan situs tidak dapat dibuka di browser.
-            </div>
-        </section>
-
-        <!-- BAGIAN D: SWITCH -->
-        <section id="switch">
-            <h2 class="section-title">D. Konfigurasi Managed Switch (TP-Link TL-SG105E)</h2>
-            <ol class="step-list">
-                <li><strong>Reset &amp; Login:</strong> Reset perangkat, akses IP default <code>192.168.0.1</code> melalui browser (user/pass: <code>admin</code>), lalu ubah akun menjadi username <code>user</code> dan password <code>123</code>.</li>
-                <li><strong>Pengaturan IP Statis:</strong> Nonaktifkan DHCP pada menu <em>IP Setting</em>, lalu atur IP menjadi <code>192.168.14.2</code>, Subnet Mask <code>255.255.255.0</code>, dan Gateway <code>192.168.14.1</code>.</li>
-                <li><strong>Konfigurasi 802.1Q VLAN:</strong> Aktifkan fitur 802.1Q VLAN dan atur keanggotaan port:
-                    <ul>
-                        <li><strong>VLAN ID 10 (vlan1-dhcp):</strong> Port 1 (Tagged), Port 2 (Untagged), Port 3–5 (Non-Member).</li>
-                        <li><strong>VLAN ID 20 (vlan2-stc):</strong> Port 1 (Tagged), Port 3 (Untagged), Port 2, 4, 5 (Non-Member).</li>
-                    </ul>
-                </li>
-                <li><strong>Pengaturan PVID:</strong> Atur PVID <code>10</code> untuk Port 2 dan PVID <code>20</code> untuk Port 3.</li>
-            </ol>
-        </section>
-
-        <!-- BAGIAN E: ACCESS POINT -->
-        <section id="ap">
-            <h2 class="section-title">E. Konfigurasi Access Point (TP-Link TL-WR840N)</h2>
-            <ol class="step-list">
-                <li><strong>Akses Awal:</strong> Buka <code>192.168.0.1</code> di browser dan buat password manajemen baru <code>user549</code>.</li>
-                <li><strong>Operation Mode:</strong> Masuk ke <em>Quick Setup</em> dan pilih mode <strong>Access Point</strong>.</li>
-                <li><strong>Pengaturan Wireless:</strong> Atur SSID menjadi <code>TP_User</code> dengan keamanan WPA2-PSK (Password: <code>12345678</code>).</li>
-                <li><strong>Pengaturan LAN:</strong> Pilih tipe <em>Static IP</em> dengan IP Address <code>192.168.14.3</code>, Subnet Mask <code>255.255.255.0</code>, dan aktifkan DHCP Server, lalu <em>Reboot</em>.</li>
-                <li><strong>Pengujian Klien:</strong> Hubungkan Smartphone ke Wi-Fi <code>TP_User</code>, buka browser ke <code>192.168.14.1</code>, dan login menggunakan akun <code>user</code> / <code>123</code>. Hasil Speedtest mencapai <strong>18,19 Mbps (Download)</strong> dan <strong>10,50 Mbps (Upload)</strong>.</li>
-            </ol>
-        </section>
-
-        <!-- BAGIAN F: DEBIAN 12 -->
-        <section id="debian">
-            <h2 class="section-title">F. Instalasi dan Konfigurasi Server Debian 12</h2>
-
-            <h3 id="deb-install">1. Instalasi Debian 12 &amp; Konfigurasi Awal (VirtualBox)</h3>
-            <ul class="step-list">
-                <li><strong>Spesifikasi VM:</strong> Nama <code>debian user</code>, RAM <code>1024 MB</code>, Hard Disk Virtual <code>20,00 GB</code> (VHD, Dynamically Allocated), Network Adapter diatur ke <em>Bridged Adapter</em> menggunakan ISO <code>debian-12.11.0-amd64-netinst.iso</code>.</li>
-                <li><strong>Parameter Sistem:</strong> Bahasa <em>English</em>, Lokasi <em>Indonesia</em>, Timezone <em>Western (WIB)</em>, Hostname <code>user</code>, User <code>user</code>, Partisi <em>Guided - Use Entire Disk (All files in one partition)</em>.</li>
-                <li><strong>Konfigurasi Jaringan Statis:</strong> IP Address <code>192.168.13.2/29</code>, Gateway <code>192.168.13.1</code>, DNS <code>192.168.13.1</code>.</li>
-                <li><strong>Pengaturan Repository Resmi Debian 12 (Bookworm):</strong> Edit file <code>/etc/apt/sources.list</code> menggunakan repository resmi Debian, lalu perbarui daftar paket:</li>
-            </ul>
-            <pre class="terminal"><code># Isi file /etc/apt/sources.list (Repository Resmi Debian 12 Bookworm)
-deb http://deb.debian.org/debian bookworm main contrib non-free non-free-firmware
-deb http://deb.debian.org/debian bookworm-updates main contrib non-free non-free-firmware
-deb http://security.debian.org/debian-security bookworm-security main contrib non-free non-free-firmware
-
-root@user:~# apt update &amp;&amp; apt upgrade -y</code></pre>
-
-            <h3 id="deb-ssh">2. Instalasi dan Konfigurasi SSH Server</h3>
-            <p>Menginstal OpenSSH Server, mengubah port default menjadi <code>1313</code>, dan mengizinkan login root:</p>
-            <pre class="terminal"><code>root@user:~# apt install openssh-server -y
-root@user:~# nano /etc/ssh/sshd_config
-# Ubah baris berikut:
-Port 1313
-PermitRootLogin yes
-
-root@user:~# systemctl restart ssh
-root@user:~# systemctl status ssh</code></pre>
-
-            <h3 id="deb-ftp">3. Instalasi dan Konfigurasi FTP Server</h3>
-            <p>Menginstal layanan <code>vsftpd</code> untuk transfer file website menggunakan FileZilla (Host: <code>192.168.13.2</code>):</p>
-            <pre class="terminal"><code>root@user:~# apt install vsftpd -y
-root@user:~# nano /etc/vsftpd.conf
-# Pastikan parameter berikut aktif:
-listen=YES
-listen_ipv6=NO
-anonymous_enable=NO
-local_enable=YES
-write_enable=YES
-local_umask=077
-pam_service_name=ftp
-
-root@user:~# systemctl restart vsftpd</code></pre>
-
-            <h3 id="deb-web">4. Instalasi dan Konfigurasi Web Server (Apache2)</h3>
-            <p>Menginstal Apache2, memindahkan folder website portofolio yang diunggah via FileZilla ke <code>/var/www/portofoliouser</code>, dan mengatur Virtual Host:</p>
-            <pre class="terminal"><code>root@user:~# apt install apache2 -y
-root@user:~# cp -r portofoliouser /var/www
-root@user:~# chmod 644 /var/www/portofoliouser/ -R
-root@user:~# chmod 755 /var/www/portofoliouser/
-root@user:~# nano /etc/apache2/sites-available/000-default.conf
-# Atur ServerName user.org dan DocumentRoot /var/www/portofoliouser</code></pre>
-
-            <h3 id="deb-dns">5. Instalasi dan Konfigurasi DNS Server (BIND9)</h3>
-            <p>Mengonfigurasi domain lokal <code>user.org</code> yang mengarah ke IP server <code>192.168.13.2</code> agar klien dapat mengakses layanan dengan nama domain:</p>
-            <pre class="terminal"><code>root@user:~# apt install bind9 bind9-utils dnsutils -y
-root@user:~# cd /etc/bind
-root@user:/etc/bind# cp db.local db.user
-root@user:/etc/bind# cp db.127 db.192</code></pre>
-
-            <p>Berikut contoh isi lengkap tiap file konfigurasi BIND9 beserta penjelasannya:</p>
-
-            <h4 class="sub-file-title">a. <code>/etc/bind/named.conf.local</code> (Mendaftarkan Zona Forward &amp; Reverse)</h4>
-            <p>File ini memberi tahu BIND9 nama domain (<code>user.org</code>) dan zona reverse IP (<code>2.13.168.192.in-addr.arpa</code>, yaitu urutan oktet terbalik dari <code>192.168.13.2</code>) beserta lokasi file zonanya.</p>
-            <pre class="terminal"><code>zone "user.org" {
-    type master;
-    file "/etc/bind/db.user";
-};
-
-zone "2.13.168.192.in-addr.arpa" {
-    type master;
-    file "/etc/bind/db.192";
-};</code></pre>
-
-            <h4 class="sub-file-title">b. <code>/etc/bind/db.user</code> (Forward Zone: Nama Domain → Alamat IP)</h4>
-            <p>Record <code>A</code> memetakan domain <code>user.org</code> dan subdomain <code>www</code> ke IP server <code>192.168.13.2</code>.</p>
-            <pre class="terminal"><code>;
-; BIND data file for user.org
-;
-$TTL    604800
-@       IN      SOA     ns.user.org. root.user.org. (
-                              2         ; Serial
-                         604800         ; Refresh
-                          86400         ; Retry
-                        2419200         ; Expire
-                         604800 )       ; Negative Cache TTL
-;
-@       IN      NS      ns.user.org.
-@       IN      A       192.168.13.2
-ns      IN      A       192.168.13.2
-www     IN      A       192.168.13.2</code></pre>
-
-            <h4 class="sub-file-title">c. <code>/etc/bind/db.192</code> (Reverse Zone: Alamat IP → Nama Domain)</h4>
-            <p>Record <code>PTR</code> digunakan untuk menerjemahkan balik alamat IP ke nama domain saat dilakukan pengecekan reverse DNS.</p>
-            <pre class="terminal"><code>;
-; BIND reverse data file for 192.168.13.2
-;
-$TTL    604800
-@       IN      SOA     ns.user.org. root.user.org. (
-                              1         ; Serial
-                         604800         ; Refresh
-                          86400         ; Retry
-                        2419200         ; Expire
-                         604800 )       ; Negative Cache TTL
-;
-@       IN      NS      ns.user.org.
-2       IN      PTR     ns.user.org.
-2       IN      PTR     user.org.</code></pre>
-
-            <h4 class="sub-file-title">d. <code>/etc/bind/named.conf.options</code> (Forwarders &amp; DNS Query)</h4>
-            <p>Mengatur <code>forwarders</code> agar permintaan domain eksternal diteruskan ke resolver yang dituju, serta mengizinkan query dari jaringan lokal.</p>
-            <pre class="terminal"><code>options {
-    directory "/var/cache/bind";
-
-    forwarders {
-        192.168.13.2;
-        8.8.8.8;
-    };
-
-    dnssec-validation auto;
-    listen-on-v6 { any; };
-    allow-query { any; };
-};</code></pre>
-
-            <h4 class="sub-file-title">e. <code>/etc/resolv.conf</code> &amp; Restart Layanan BIND9</h4>
-            <p>Mengatur server agar menggunakan DNS lokalnya sendiri terlebih dahulu, lalu merestart layanan BIND9 dan menguji resolusi domain.</p>
-            <pre class="terminal"><code>root@user:/etc/bind# nano /etc/resolv.conf
-# Isi file /etc/resolv.conf:
-search user.org
-nameserver 192.168.13.2
-
-root@user:/etc/bind# named-checkconf
-root@user:/etc/bind# named-checkzone user.org /etc/bind/db.user
-root@user:/etc/bind# systemctl restart bind9
-root@user:/etc/bind# nslookup user.org</code></pre>
-        </section>
+                <span class="btn-open">Buka Bab IV <span>→</span></span>
+            </a>
+        </div>
 
         <footer>
             &copy; 2026/2027 • User — Konsentrasi Keahlian Teknik Komputer dan Jaringan
         </footer>
-    </main>
+    </div>
 
     <script>
-        function toggleNav() {
-            document.getElementById('sidebar').classList.toggle('open');
-        }
-
         function syncThemeButton() {
             const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
             const icon = document.getElementById('themeIcon');
@@ -823,36 +277,6 @@ root@user:/etc/bind# nslookup user.org</code></pre>
         }
 
         syncThemeButton();
-
-        // Menutup sidebar otomatis di layar kecil setelah klik tautan
-        document.querySelectorAll('#sidebar a').forEach(link => {
-            link.addEventListener('click', () => {
-                if (window.innerWidth <= 768) {
-                    document.getElementById('sidebar').classList.remove('open');
-                }
-            });
-        });
-
-        // Highlight menu aktif saat scroll
-        const sections = document.querySelectorAll('section[id], h3[id]');
-        const navLinks = document.querySelectorAll('#sidebar a');
-
-        window.addEventListener('scroll', () => {
-            let current = '';
-            sections.forEach(sec => {
-                const top = sec.offsetTop - 120;
-                if (scrollY >= top) {
-                    current = sec.getAttribute('id');
-                }
-            });
-
-            navLinks.forEach(link => {
-                link.classList.remove('active');
-                if (link.getAttribute('href') === '#' + current) {
-                    link.classList.add('active');
-                }
-            });
-        });
     </script>
 </body>
 </html>

@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bab II Landasan Teori - Konfigurasi MikroTik &amp; Debian 12</title>
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #2563eb;
+            --accent: #0ea5e9;
+            --bg-light: #f8fafc;
+            --surface: #ffffff;
+            --card-bg: #f8fafc;
+            --table-stripe: #f1f5f9;
+            --inline-code-bg: #f1f5f9;
+            --inline-code-text: #0f172a;
+            --badge-bg: #dbeafe;
+            --quote-bg: #eff6ff;
+            --tag-bg: #e0f2fe;
+            --tag-text: #0369a1;
+            --sidebar-text: #e2e8f0;
+            --sidebar-heading: #93c5fd;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        [data-theme="dark"] {
+            --primary: #0f172a;
+            --secondary: #3b82f6;
+            --accent: #38bdf8;
+            --bg-light: #090d16;
+            --surface: #111827;
+            --card-bg: #172033;
+            --table-stripe: #172033;
+            --inline-code-bg: #1e293b;
+            --inline-code-text: #7dd3fc;
+            --badge-bg: rgba(59, 130, 246, 0.18);
+            --quote-bg: rgba(37, 99, 235, 0.14);
+            --tag-bg: rgba(56, 189, 248, 0.15);
+            --tag-text: #7dd3fc;
+            --sidebar-text: #cbd5e1;
+            --sidebar-heading: #60a5fa;
+            --text-dark: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #1e293b;
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.65;
+            display: flex;
+            min-height: 100vh;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* Sidebar Navigation */
+        nav {
+            width: 280px;
+            background: var(--primary);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            overflow-y: auto;
+            padding: 20px;
+            transition: transform 0.3s ease, background-color 0.25s ease;
+            z-index: 1000;
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        nav h2 {
+            font-size: 1.1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+            color: var(--sidebar-heading);
+        }
+
+        .nav-back {
+            display: block;
+            margin-bottom: 14px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .nav-back:hover {
+            background: var(--secondary);
+        }
+
+        nav ul {
+            list-style: none;
+        }
+
+        nav ul li {
+            margin-bottom: 6px;
+        }
+
+        nav ul li a {
+            color: var(--sidebar-text);
+            text-decoration: none;
+            font-size: 0.88rem;
+            display: block;
+            padding: 7px 12px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        nav ul li a:hover,
+        nav ul li a.active {
+            background: var(--secondary);
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Mobile Toggle Button */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 1100;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+        }
+
+        /* Main Content */
+        main {
+            margin-left: 280px;
+            flex: 1;
+            padding: 40px;
+            max-width: 1100px;
+        }
+
+        header {
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            border-left: 6px solid var(--secondary);
+            border-top: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        header .badge {
+            background: var(--badge-bg);
+            color: var(--accent);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .theme-toggle {
+            background: var(--card-bg);
+            color: var(--text-dark);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--secondary);
+            background: var(--quote-bg);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        section {
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        h2.section-title {
+            color: var(--accent);
+            font-size: 1.35rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 18px;
+        }
+
+        h3 {
+            color: var(--secondary);
+            font-size: 1.1rem;
+            margin: 20px 0 10px 0;
+        }
+
+        p {
+            margin-bottom: 14px;
+            text-align: justify;
+        }
+
+        ul.list-styled,
+        ol.list-styled {
+            margin-left: 22px;
+            margin-bottom: 16px;
+        }
+
+        ul.list-styled li,
+        ol.list-styled li {
+            margin-bottom: 8px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 18px;
+            margin: 15px 0;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin: 15px 0;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 18px;
+            border-radius: 8px;
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .card h4 {
+            color: var(--accent);
+            margin-bottom: 8px;
+            font-size: 1rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 5px;
+        }
+
+        .quote-box {
+            background: var(--quote-bg);
+            border-left: 4px solid var(--secondary);
+            padding: 14px 18px;
+            border-radius: 0 8px 8px 0;
+            margin: 12px 0;
+            font-size: 0.93rem;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.9rem;
+        }
+
+        th,
+        td {
+            border: 1px solid var(--border);
+            padding: 11px 14px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #1e3a8a;
+            color: #ffffff;
+        }
+
+        tr:nth-child(even) {
+            background-color: var(--table-stripe);
+        }
+
+        code {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background: var(--inline-code-bg);
+            color: var(--inline-code-text);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: var(--tag-bg);
+            color: var(--tag-text);
+        }
+
+        footer {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            padding: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            nav {
+                transform: translateX(-100%);
+            }
+
+            nav.open {
+                transform: translateX(0);
+            }
+
+            main {
+                margin-left: 0;
+                padding: 20px;
+                padding-top: 64px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="menu-toggle" type="button" aria-label="Buka Menu Navigasi" onclick="toggleNav()">☰ Menu</button>
+
+    <!-- SIDEBAR NAVIGASI -->
+    <nav id="sidebar">
+        <h2>BAB II LANDASAN TEORI</h2>
+        <a class="nav-back" href="index.html">← Kembali ke Halaman Utama</a>
+        <ul>
+            <li><a href="#jaringan">A. Pengertian Jaringan Komputer</a></li>
+            <li><a href="#topologi">B. Topologi Jaringan</a></li>
+            <li><a href="#perangkat">C. Perangkat Jaringan</a></li>
+            <li><a href="#pengkabelan">D. Pengkabelan Jaringan</a></li>
+            <li><a href="#subnetting">E. Subnetting</a></li>
+            <li><a href="#osi">F. OSI Layer</a></li>
+            <li><a href="#tcpip">G. TCP/IP Layer</a></li>
+            <li><a href="#ip-address">H. IP Address</a></li>
+            <li><a href="#os">I. Sistem Operasi</a></li>
+            <li><a href="#layanan-server">J. Layanan Server</a></li>
+        </ul>
+    </nav>
+
+    <!-- KONTEN UTAMA -->
+    <main>
+        <header>
+            <div class="header-top">
+                <span class="badge">UJI KOMPETENSI KEAHLIAN • TKJ 2026/2027</span>
+                <button id="themeToggle" class="theme-toggle" type="button" aria-label="Ganti Mode Tema" onclick="toggleTheme()">
+                    <span id="themeIcon">🌙</span>
+                    <span id="themeLabel">Dark Mode</span>
+                </button>
+            </div>
+            <h1>BAB II: LANDASAN TEORI</h1>
+            <p>Konfigurasi Jaringan Hotspot Berbasis MikroTik Router untuk Optimalisasi DNS Server pada Debian 12 — Disusun oleh <strong>User</strong></p>
+        </header>
+
+        <!-- A. PENGERTIAN JARINGAN KOMPUTER -->
+        <section id="jaringan">
+            <h2 class="section-title">A. Pengertian Jaringan Komputer</h2>
+            <p><strong>Secara Umum:</strong> Jaringan komputer adalah sistem yang menghubungkan dua atau lebih perangkat komputer melalui media kabel maupun nirkabel agar dapat saling berkomunikasi dan bertukar data serta informasi.</p>
+
+            <div class="grid-2">
+                <div class="quote-box">
+                    <strong>William Stallings:</strong> Menjelaskan jaringan komputer dalam konteks komunikasi data antara perangkat melalui media komunikasi.
+                </div>
+                <div class="quote-box">
+                    <strong>Andrew S. Tanenbaum:</strong> Menjelaskan jaringan komputer sebagai kumpulan komputer yang berdiri sendiri dan saling terhubung menggunakan protokol komunikasi.
+                </div>
+            </div>
+
+            <h3>1. Tujuan dan Fungsi Jaringan Komputer</h3>
+            <ul class="list-styled">
+                <li><strong>Pertukaran Data dan Informasi:</strong> Memudahkan pengiriman dan penerimaan data antarkomputer.</li>
+                <li><strong>Keamanan Data:</strong> Mengatur hak akses untuk melindungi data dari pihak yang tidak berwenang.</li>
+                <li><strong>Berbagi Sumber Daya (Resource Sharing):</strong> Penggunaan perangkat keras (seperti printer) dan koneksi internet secara bersama oleh beberapa komputer.</li>
+            </ul>
+
+            <h3>2. Jenis-Jenis Jaringan Komputer</h3>
+            <div class="grid-2">
+                <div class="card">
+                    <h4>PAN (Personal Area Network)</h4>
+                    <p>Jaringan dengan jangkauan sangat dekat untuk perangkat pribadi (contoh: koneksi Bluetooth antara handphone dan laptop).</p>
+                </div>
+                <div class="card">
+                    <h4>LAN (Local Area Network)</h4>
+                    <p>Jaringan yang menghubungkan perangkat dalam area terbatas seperti rumah, sekolah, atau kantor.</p>
+                </div>
+                <div class="card">
+                    <h4>MAN (Metropolitan Area Network)</h4>
+                    <p>Jaringan yang mencakup wilayah satu kota untuk menghubungkan beberapa gedung kampus atau kantor cabang.</p>
+                </div>
+                <div class="card">
+                    <h4>WAN (Wide Area Network)</h4>
+                    <p>Jaringan berskala luas mencakup antarkota, antarnegara, hingga antarbenua (contoh: Internet).</p>
+                </div>
+            </div>
+
+            <h3>3. Model Jaringan Komputer</h3>
+            <div class="grid-2">
+                <div class="card">
+                    <h4>Peer-to-Peer</h4>
+                    <p>Setiap komputer terhubung langsung tanpa server pusat dan dapat bertindak sebagai penyedia sekaligus penerima data.</p>
+                </div>
+                <div class="card">
+                    <h4>Client-Server</h4>
+                    <p>Menghubungkan komputer client (peminta layanan) dengan komputer server (penyedia layanan, data, dan keamanan terpusat).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- B. TOPOLOGI JARINGAN -->
+        <section id="topologi">
+            <h2 class="section-title">B. Topologi Jaringan</h2>
+            <p>Topologi jaringan merupakan pola yang digunakan untuk menghubungkan perangkat komputer satu sama lain, baik melalui media kabel maupun nirkabel, agar jaringan dapat berfungsi dengan baik.</p>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Jenis Topologi</th>
+                            <th>Karakteristik Utama</th>
+                            <th>Kelebihan</th>
+                            <th>Kekurangan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Ring</strong></td>
+                            <td>Terhubung membentuk lingkaran tertutup.</td>
+                            <td>Koneksi baik, biaya murah, konfigurasi mudah.</td>
+                            <td>Gangguan sulit ditangani; satu titik putus mengganggu seluruh jaringan.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Bus</strong></td>
+                            <td>Menggunakan satu kabel utama sebagai jalur komunikasi.</td>
+                            <td>Sederhana dan biaya pemasangan rendah.</td>
+                            <td>Rentan tabrakan data (<em>collision</em>) dan kerusakan kabel utama.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mesh</strong></td>
+                            <td>Setiap komputer terhubung langsung ke beberapa komputer lain.</td>
+                            <td>Keamanan dan keandalan sangat tinggi (banyak jalur cadangan).</td>
+                            <td>Membutuhkan banyak kabel, biaya mahal, pengelolaan rumit.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Star</strong></td>
+                            <td>Menggunakan perangkat pusat (switch atau hub).</td>
+                            <td>Mudah dikelola, mudah deteksi gangguan, kerusakan 1 klien tidak berdampak ke klien lain.</td>
+                            <td>Butuh banyak kabel; jika perangkat pusat rusak, seluruh jaringan mati.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tree</strong></td>
+                            <td>Gabungan topologi Star dan Bus bertingkat menyerupai pohon.</td>
+                            <td>Mudah dikembangkan dan memudahkan pengaturan jaringan skala besar.</td>
+                            <td>Biaya instalasi mahal; gangguan jalur utama memengaruhi cabang di bawahnya.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Hybrid</strong></td>
+                            <td>Menggabungkan dua atau lebih jenis topologi berbeda.</td>
+                            <td>Fleksibel dan mudah disesuaikan dengan kebutuhan.</td>
+                            <td>Instalasi, konfigurasi, dan pengelolaan jauh lebih rumit serta mahal.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- C. PERANGKAT JARINGAN -->
+        <section id="perangkat">
+            <h2 class="section-title">C. Perangkat Jaringan</h2>
+
+            <div class="grid-3">
+                <div class="card">
+                    <h4>Router</h4>
+                    <p>Menghubungkan dua atau lebih jaringan berbeda serta mengatur jalur pengiriman paket data agar sampai ke tujuan.</p>
+                </div>
+                <div class="card">
+                    <h4>Switch</h4>
+                    <p>Menghubungkan perangkat dalam LAN dan meneruskan data secara efisien berdasarkan alamat fisik (MAC Address).</p>
+                </div>
+                <div class="card">
+                    <h4>Hub</h4>
+                    <p>Menghubungkan perangkat dalam LAN dengan meneruskan data ke seluruh port tanpa membedakan alamat tujuan.</p>
+                </div>
+                <div class="card">
+                    <h4>Repeater</h4>
+                    <p>Memperluas jangkauan jaringan dengan menerima dan memperkuat kembali sinyal yang melemah.</p>
+                </div>
+                <div class="card">
+                    <h4>Bridge</h4>
+                    <p>Menghubungkan dua segmen LAN dan menyaring lalu lintas data berdasarkan MAC Address.</p>
+                </div>
+                <div class="card">
+                    <h4>Access Point</h4>
+                    <p>Menyediakan akses jaringan nirkabel (WLAN) melalui gelombang Wi-Fi untuk perangkat klien.</p>
+                </div>
+            </div>
+
+            <h3>MikroTik &amp; Fitur Utamanya</h3>
+            <p>MikroTik adalah sistem operasi berbasis Linux yang berfungsi sebagai router jaringan. Tersedia dalam bentuk perangkat keras (MikroTik RouterBoard) maupun sistem operasi (MikroTik RouterOS).</p>
+            <ul class="list-styled">
+                <li><strong>Gateway:</strong> Penghubung jaringan lokal dengan jaringan luar atau internet.</li>
+                <li><strong>VLAN (Virtual LAN):</strong> Membagi satu jaringan fisik menjadi beberapa jaringan virtual.</li>
+                <li><strong>Hotspot:</strong> Mengatur akses internet melalui halaman login menggunakan username dan password.</li>
+                <li><strong>Bandwidth Management:</strong> Mengatur dan membatasi kecepatan internet agar merata.</li>
+                <li><strong>Firewall &amp; NAT:</strong> Menyaring lalu lintas data demi keamanan serta menerjemahkan alamat IP privat menjadi IP publik.</li>
+                <li><strong>DHCP Server &amp; DNS:</strong> Memberikan IP otomatis ke klien dan menerjemahkan nama domain ke alamat IP.</li>
+            </ul>
+        </section>
+
+        <!-- D. PENGKABELAN JARINGAN -->
+        <section id="pengkabelan">
+            <h2 class="section-title">D. Pengkabelan Jaringan</h2>
+
+            <h3>1. Kabel Twisted Pair</h3>
+            <ul class="list-styled">
+                <li><strong>UTP (Unshielded Twisted Pair):</strong> 4 pasang kabel tembaga terpilin tanpa pelindung tambahan (<code>Cat5e</code>, <code>Cat6</code>, <code>Cat6a</code>).</li>
+                <li><strong>STP (Shielded Twisted Pair):</strong> Dilengkapi pelindung logam/foil untuk mengurangi interferensi elektromagnetik.</li>
+                <li><strong>FTP (Foiled Twisted Pair):</strong> Dilapisi aluminium foil di sekeliling pasangan kabel untuk kestabilan data.</li>
+            </ul>
+
+            <h3>2. Jenis Pengkabelan UTP</h3>
+            <ul class="list-styled">
+                <li><strong>Kabel Straight (T568A–T568A / T568B–T568B):</strong> Menghubungkan perangkat berbeda jenis (misal: PC ke Switch).</li>
+                <li><strong>Kabel Crossover (T568A–T568B):</strong> Menghubungkan perangkat sejenis (misal: PC ke PC).</li>
+            </ul>
+            <p><strong>Urutan T568B:</strong> Putih Oranye, Oranye, Putih Hijau, Biru, Putih Biru, Hijau, Putih Cokelat, Cokelat.</p>
+
+            <h3>3. Kabel Fiber Optic</h3>
+            <p>Mengirimkan data menggunakan pulsa cahaya melalui serat kaca/plastik berkecepatan tinggi dan bebas gangguan elektromagnetik. Terdiri dari <strong>Single Mode</strong> (jarak jauh, inti kecil) dan <strong>Multimode</strong> (jarak pendek dalam gedung, inti besar).</p>
+
+            <h3>4. Jenis Konektor Kabel</h3>
+            <ul class="list-styled">
+                <li><strong>RJ45:</strong> Konektor untuk kabel Twisted Pair (UTP/STP/FTP).</li>
+                <li><strong>Konektor Fiber Optic:</strong> <strong>FC</strong> (pengunci ulir), <strong>SC</strong> (persegi tekan-tarik/<em>push-pull</em>), <strong>LC</strong> (ukuran mini kepadatan tinggi), dan <strong>ST</strong> (bulat pengunci bayonet).</li>
+            </ul>
+        </section>
+
+        <!-- E. SUBNETTING -->
+        <section id="subnetting">
+            <h2 class="section-title">E. Subnetting</h2>
+            <p>Subnetting adalah proses pembagian jaringan utama menjadi beberapa jaringan yang lebih kecil (<em>subnetwork</em>) sesuai kebutuhan jumlah host. Tujuannya untuk mengoptimalkan penggunaan alamat IP, mengurangi kemacetan lalu lintas (<em>traffic</em>), mempermudah pengelolaan, serta meningkatkan efisiensi dan keamanan jaringan.</p>
+        </section>
+
+        <!-- F. OSI LAYER -->
+        <section id="osi">
+            <h2 class="section-title">F. OSI Layer</h2>
+            <p><strong>7 Lapisan Model OSI (Open Systems Interconnection):</strong></p>
+            <ol class="list-styled">
+                <li><strong>Physical Layer:</strong> Mengirimkan bit (<code>0</code> dan <code>1</code>) melalui media fisik (kabel, sinyal radio).</li>
+                <li><strong>Data Link Layer:</strong> Pengiriman data dalam LAN menggunakan MAC Address (Switch, Ethernet).</li>
+                <li><strong>Network Layer:</strong> Pengalamatan logis (IP Address) dan penentuan rute (Router).</li>
+                <li><strong>Transport Layer:</strong> Pengiriman data andal antarperangkat menggunakan protokol TCP dan UDP.</li>
+                <li><strong>Session Layer:</strong> Membuka, mempertahankan, dan mengakhiri sesi komunikasi.</li>
+                <li><strong>Presentation Layer:</strong> Mengatur format data, kompresi, dan enkripsi (contoh: JPEG).</li>
+                <li><strong>Application Layer:</strong> Antarmuka layanan jaringan langsung ke pengguna (Browser, Email).</li>
+            </ol>
+        </section>
+
+        <!-- G. TCP/IP LAYER -->
+        <section id="tcpip">
+            <h2 class="section-title">G. TCP/IP Layer</h2>
+            <p>Kumpulan protokol komunikasi standar internet yang terdiri dari lapisan utama:</p>
+            <ol class="list-styled">
+                <li><strong>Physical Layer:</strong> Mengirim dan menerima sinyal melalui media transmisi.</li>
+                <li><strong>Network Access Layer:</strong> Mengatur akses perangkat ke media jaringan berdasarkan MAC Address.</li>
+                <li><strong>Internet Layer:</strong> Mengatur pengiriman paket data antarjaringan menggunakan alamat IP.</li>
+                <li><strong>Transport Layer:</strong> Mengatur komunikasi data antara sumber dan tujuan (TCP &amp; UDP).</li>
+                <li><strong>Application Layer:</strong> Menyediakan layanan aplikasi bagi pengguna seperti HTTP, FTP, DNS, dan SMTP.</li>
+            </ol>
+        </section>
+
+        <!-- H. IP ADDRESS -->
+        <section id="ip-address">
+            <h2 class="section-title">H. IP Address</h2>
+            <p>IP Address adalah alamat numerik unik yang digunakan untuk mengidentifikasi perangkat dalam jaringan serta menentukan sumber dan tujuan pengiriman paket data.</p>
+
+            <div class="grid-3">
+                <div class="card">
+                    <h4>Berdasarkan Metode Pemberian</h4>
+                    <ul class="list-styled">
+                        <li><strong>Static IP:</strong> Dikonfigurasi manual agar tetap konsisten (digunakan pada server).</li>
+                        <li><strong>Dynamic IP:</strong> Diberikan otomatis oleh layanan DHCP Server.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>Berdasarkan Versi IP</h4>
+                    <ul class="list-styled">
+                        <li><strong>IPv4:</strong> Panjang 32-bit dalam format desimal bertitik (contoh: <code>192.168.1.1</code>).</li>
+                        <li><strong>IPv6:</strong> Panjang 128-bit dalam format heksadesimal (contoh: <code>2001:0db8:...</code>).</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>Berdasarkan Jangkauan</h4>
+                    <ul class="list-styled">
+                        <li><strong>Private IP:</strong> Digunakan khusus pada jaringan lokal/LAN (contoh: <code>192.168.1.10</code>).</li>
+                        <li><strong>Public IP:</strong> Dapat dirutekan secara global di internet (contoh: <code>8.8.8.8</code>).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>Pembagian Kelas IPv4</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Kelas</th>
+                            <th>Rentang Alamat IP</th>
+                            <th>Kegunaan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="tag">Kelas A</span></td>
+                            <td><code>1.0.0.0 – 126.255.255.255</code></td>
+                            <td>Jaringan berskala sangat besar</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag">Kelas B</span></td>
+                            <td><code>128.0.0.0 – 191.255.255.255</code></td>
+                            <td>Jaringan berskala menengah hingga besar</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag">Kelas C</span></td>
+                            <td><code>192.0.0.0 – 223.255.255.255</code></td>
+                            <td>Jaringan berskala kecil (LAN)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag">Kelas D</span></td>
+                            <td><code>224.0.0.0 – 239.255.255.255</code></td>
+                            <td>Komunikasi Multicast</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag">Kelas E</span></td>
+                            <td><code>240.0.0.0 – 255.255.255.255</code></td>
+                            <td>Keperluan eksperimen dan penelitian</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- I. SISTEM OPERASI -->
+        <section id="os">
+            <h2 class="section-title">I. Sistem Operasi</h2>
+            <p>Sistem operasi adalah perangkat lunak utama yang mengelola sumber daya perangkat keras komputer serta menjadi penghubung antara pengguna dan perangkat keras.</p>
+
+            <div class="grid-3">
+                <div class="card">
+                    <h4>Windows</h4>
+                    <p>Dikembangkan oleh Microsoft, banyak digunakan pada komputer dan laptop klien untuk produktivitas sehari-hari.</p>
+                </div>
+                <div class="card">
+                    <h4>Linux</h4>
+                    <p>Sistem operasi bersifat <em>open source</em> (seperti Debian 12) yang sangat stabil dan aman untuk kebutuhan server jaringan.</p>
+                </div>
+                <div class="card">
+                    <h4>macOS</h4>
+                    <p>Dikembangkan oleh Apple dengan antarmuka grafis yang khas untuk pengolahan dokumen, desain, dan multimedia.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- J. LAYANAN SERVER -->
+        <section id="layanan-server">
+            <h2 class="section-title">J. Layanan Server</h2>
+            <p>Server adalah sistem komputer yang bertugas menyediakan layanan, sumber daya, dan penyimpanan data terpusat bagi komputer klien dalam jaringan.</p>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h4>1. Web Server</h4>
+                    <p>Menyimpan, memproses, dan menyajikan halaman website kepada klien melalui protokol HTTP/HTTPS (contoh: <code>Apache2</code>).</p>
+                </div>
+                <div class="card">
+                    <h4>2. SSH Server (Secure Shell)</h4>
+                    <p>Mengakses dan mengendalikan server dari jarak jauh secara aman menggunakan sistem enkripsi data.</p>
+                </div>
+                <div class="card">
+                    <h4>3. FTP Server (File Transfer Protocol)</h4>
+                    <p>Melakukan pertukaran file (unggah dan unduh) antara komputer klien dan server melalui jaringan (contoh: <code>vsftpd</code>).</p>
+                </div>
+                <div class="card">
+                    <h4>4. DNS Server (Domain Name System)</h4>
+                    <p>Menerjemahkan nama domain yang mudah diingat manusia menjadi alamat IP numerik (contoh: <code>BIND9</code>).</p>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            &copy; 2026/2027 • User — Konsentrasi Keahlian Teknik Komputer dan Jaringan
+        </footer>
+    </main>
+
+    <script>
+        function toggleNav() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        function syncThemeButton() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const icon = document.getElementById('themeIcon');
+            const label = document.getElementById('themeLabel');
+            if (icon && label) {
+                icon.textContent = isDark ? '☀️' : '🌙';
+                label.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            syncThemeButton();
+        }
+
+        syncThemeButton();
+
+        document.querySelectorAll('#sidebar a').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    document.getElementById('sidebar').classList.remove('open');
+                }
+            });
+        });
+
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('#sidebar a[href^="#"]');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(sec => {
+                const top = sec.offsetTop - 120;
+                if (scrollY >= top) {
+                    current = sec.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Soal &amp; Jawaban Sidang UKK - Konfigurasi MikroTik &amp; Debian 12</title>
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #2563eb;
+            --accent: #0ea5e9;
+            --bg-light: #f8fafc;
+            --surface: #ffffff;
+            --card-bg: #f8fafc;
+            --badge-bg: #dbeafe;
+            --highlight-bg: #eff6ff;
+            --sidebar-text: #e2e8f0;
+            --sidebar-heading: #93c5fd;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        [data-theme="dark"] {
+            --primary: #0f172a;
+            --secondary: #3b82f6;
+            --accent: #38bdf8;
+            --bg-light: #090d16;
+            --surface: #111827;
+            --card-bg: #172033;
+            --badge-bg: rgba(59, 130, 246, 0.18);
+            --highlight-bg: rgba(37, 99, 235, 0.14);
+            --sidebar-text: #cbd5e1;
+            --sidebar-heading: #60a5fa;
+            --text-dark: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #1e293b;
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.65;
+            display: flex;
+            min-height: 100vh;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* Sidebar Navigation */
+        nav {
+            width: 280px;
+            background: var(--primary);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            overflow-y: auto;
+            padding: 20px;
+            transition: transform 0.3s ease, background-color 0.25s ease;
+            z-index: 1000;
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        nav h2 {
+            font-size: 1.1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+            color: var(--sidebar-heading);
+        }
+
+        .nav-back {
+            display: block;
+            margin-bottom: 14px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .nav-back:hover {
+            background: var(--secondary);
+        }
+
+        .nav-group-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--sidebar-heading);
+            margin: 14px 0 6px;
+            padding-left: 6px;
+            font-weight: 700;
+        }
+
+        nav ul {
+            list-style: none;
+        }
+
+        nav ul li {
+            margin-bottom: 6px;
+        }
+
+        nav ul li a {
+            color: var(--sidebar-text);
+            text-decoration: none;
+            font-size: 0.88rem;
+            display: block;
+            padding: 7px 12px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        nav ul li a:hover,
+        nav ul li a.active {
+            background: var(--secondary);
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Mobile Toggle Button */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 1100;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+        }
+
+        /* Main Content */
+        main {
+            margin-left: 280px;
+            flex: 1;
+            padding: 40px;
+            max-width: 1100px;
+        }
+
+        header {
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            border-left: 6px solid var(--secondary);
+            border-top: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        header .badge {
+            background: var(--badge-bg);
+            color: var(--accent);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .theme-toggle {
+            background: var(--card-bg);
+            color: var(--text-dark);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--secondary);
+            background: var(--highlight-bg);
+        }
+
+        header h1 {
+            font-size: 1.75rem;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Toolbar Box */
+        .toolbar-box {
+            background: var(--surface);
+            padding: 20px 24px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 28px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text-dark);
+            font-size: 0.92rem;
+            outline: none;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--secondary);
+            background: var(--surface);
+        }
+
+        .toolbar-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-action {
+            background: var(--card-bg);
+            color: var(--text-dark);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 13px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-action:hover {
+            border-color: var(--secondary);
+            background: var(--highlight-bg);
+        }
+
+        .btn-action.active {
+            background: var(--secondary);
+            color: #ffffff;
+            border-color: var(--secondary);
+        }
+
+        .count-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        section {
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        h2.section-title {
+            color: var(--accent);
+            font-size: 1.35rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 18px;
+        }
+
+        h3.sub-title {
+            color: var(--secondary);
+            font-size: 1.08rem;
+            margin: 22px 0 12px 0;
+        }
+
+        h3.sub-title:first-of-type {
+            margin-top: 6px;
+        }
+
+        p {
+            margin-bottom: 12px;
+        }
+
+        /* QA Items matching bab-item / card style */
+        .qa-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 12px;
+            overflow: hidden;
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .qa-item[data-part="teknis"] {
+            border-left-color: var(--secondary);
+        }
+
+        .qa-trigger {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            color: var(--text-dark);
+            padding: 14px 18px;
+            font-size: 0.96rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .qa-trigger:hover {
+            background: var(--highlight-bg);
+        }
+
+        .q-badge {
+            color: var(--accent);
+            font-weight: 700;
+            margin-right: 6px;
+        }
+
+        .qa-arrow {
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            flex-shrink: 0;
+            transition: transform 0.2s ease;
+            margin-top: 3px;
+        }
+
+        .qa-item.open .qa-arrow {
+            transform: rotate(180deg);
+        }
+
+        .qa-panel {
+            display: none;
+            padding: 14px 18px 16px;
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+            font-size: 0.94rem;
+        }
+
+        .qa-item.open .qa-panel {
+            display: block;
+        }
+
+        .qa-panel ul {
+            margin: 8px 0 6px 20px;
+        }
+
+        .qa-panel li {
+            margin-bottom: 6px;
+        }
+
+        code {
+            background: var(--badge-bg);
+            color: var(--accent);
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+            font-size: 0.87em;
+        }
+
+        .qa-footer {
+            margin-top: 10px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .copy-btn {
+            background: var(--card-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            color: var(--text-dark);
+            border-color: var(--secondary);
+            background: var(--highlight-bg);
+        }
+
+        .empty-msg {
+            display: none;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px 20px;
+            text-align: center;
+            color: var(--text-muted);
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            padding: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            nav {
+                transform: translateX(-100%);
+            }
+
+            nav.open {
+                transform: translateX(0);
+            }
+
+            main {
+                margin-left: 0;
+                padding: 20px;
+                padding-top: 64px;
+            }
+
+            section, header, .toolbar-box {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="menu-toggle" type="button" aria-label="Buka Menu Navigasi" onclick="toggleNav()">☰ Menu</button>
+
+    <!-- SIDEBAR NAVIGASI -->
+    <nav id="sidebar">
+        <h2>SIDANG UKK Q&amp;A</h2>
+        <a class="nav-back" href="index.html">← Kembali ke Halaman Utama</a>
+
+        <div class="nav-group-label">Bagian 1: Umum</div>
+        <ul>
+            <li><a href="#bagian-1">1A. Latar Belakang &amp; Konsep</a></li>
+            <li><a href="#teori-jaringan">1B. Landasan Teori (Bab II)</a></li>
+        </ul>
+
+        <div class="nav-group-label">Bagian 2: Teknis (Bab III)</div>
+        <ul>
+            <li><a href="#mikrotik-dasar">2A. Dasar &amp; IP MikroTik</a></li>
+            <li><a href="#vlan-switch">2B. VLAN &amp; Managed Switch</a></li>
+            <li><a href="#hotspot-firewall">2C. Hotspot &amp; Firewall</a></li>
+            <li><a href="#debian-server">2D. Server Debian 12</a></li>
+        </ul>
+    </nav>
+
+    <!-- KONTEN UTAMA -->
+    <main>
+        <header>
+            <div class="header-top">
+                <span class="badge">UJI KOMPETENSI KEAHLIAN • TKJ 2026/2027</span>
+                <button id="themeToggle" class="theme-toggle" type="button" aria-label="Ganti Mode Tema" onclick="toggleTheme()">
+                    <span id="themeIcon">🌙</span>
+                    <span id="themeLabel">Dark Mode</span>
+                </button>
+            </div>
+            <h1>PERSIAPAN SIDANG UKK: Q&amp;A MAKALAH &amp; TEKNIS</h1>
+            <p>Konfigurasi Jaringan Hotspot Berbasis MikroTik Router untuk Optimalisasi DNS Server pada Debian 12 — Disusun oleh <strong>User</strong></p>
+        </header>
+
+        <!-- TOOLBAR PENCARIAN & FILTER -->
+        <div class="toolbar-box">
+            <input
+                type="search"
+                id="searchInput"
+                class="search-input"
+                placeholder="Cari pertanyaan atau jawaban (contoh: VLAN, 1313, BIND9, Straight, masquerade, detik.com)..."
+                aria-label="Cari pertanyaan atau jawaban"
+            >
+            <div class="toolbar-row">
+                <div class="btn-group" role="group" aria-label="Filter bagian soal">
+                    <button type="button" class="btn-action filter-btn active" data-filter="all">Semua (35)</button>
+                    <button type="button" class="btn-action filter-btn" data-filter="umum">Bagian 1: Umum (14)</button>
+                    <button type="button" class="btn-action filter-btn" data-filter="teknis">Bagian 2: Teknis (21)</button>
+                </div>
+                <div class="btn-group">
+                    <span class="count-label" id="countLabel">Menampilkan 35 dari 35 soal</span>
+                    <button type="button" class="btn-action" id="expandAll">Buka Semua</button>
+                    <button type="button" class="btn-action" id="collapseAll">Tutup Semua</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BAGIAN 1: PERTANYAAN UMUM MAKALAH -->
+        <section id="bagian-1" data-part="umum">
+            <h2 class="section-title">BAGIAN 1: PERTANYAAN SEPUTAR MAKALAH (BAB I, BAB II, &amp; BAB IV)</h2>
+
+            <h3 class="sub-title">A. Latar Belakang, Tujuan, &amp; Konsep Umum</h3>
+
+            <div class="qa-item open" data-part="umum">
+                <button type="button" class="qa-trigger" aria-expanded="true">
+                    <span><span class="q-badge">1.</span> Apa latar belakang utama Anda mengambil judul "Konfigurasi Jaringan Hotspot Berbasis MikroTik Router untuk Optimalisasi DNS Server pada Debian 12"?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Karena akses jaringan tanpa autentikasi berisiko menimbulkan penyalahgunaan bandwidth dan gangguan keamanan. Fitur Hotspot MikroTik mengatasi ini dengan mewajibkan pengguna login terlebih dahulu, sementara DNS Server di Debian 12 memudahkan pengguna mengakses website menggunakan nama domain tanpa harus menghafal alamat IP.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="umum">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">2.</span> Apa rumusan masalah yang dibahas dalam makalah ini?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Ada dua rumusan masalah utama, yaitu:</p>
+                    <ul>
+                        <li>Bagaimana cara mengonfigurasi layanan Hotspot pada MikroTik Router untuk mengatur autentikasi pengguna jaringan.</li>
+                        <li>Bagaimana cara mengonfigurasi layanan DNS Server pada Linux (Debian 12) agar dapat menerjemahkan nama domain menjadi alamat IP.</li>
+                    </ul>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="umum">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">3.</span> Apa batasan masalah dalam makalah ini agar pembahasan tidak melebar?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Pembahasan difokuskan pada konfigurasi fitur Hotspot MikroTik sebagai sistem autentikasi berbasis <code>username</code> dan <code>password</code>, serta konfigurasi DNS Server di Debian 12 untuk resolusi nama domain ke alamat IP.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="umum">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">4.</span> Mengapa Anda memilih sistem operasi Debian 12 untuk menjalankan layanan server?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Karena Linux (Debian 12) bersifat <em>open source</em> serta memiliki tingkat keamanan dan kestabilan yang sangat baik untuk kebutuhan server dan administrasi jaringan.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="umum">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">5.</span> Apa perbedaan mendasar antara MikroTik RouterOS dan MikroTik RouterBoard?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>MikroTik RouterOS adalah sistem operasi berbasis Linux yang dirancang khusus untuk manajemen router, sedangkan MikroTik RouterBoard adalah perangkat keras (<em>hardware</em>) router yang di dalamnya sudah terinstal sistem operasi RouterOS.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <h3 class="sub-title" id="teori-jaringan">B. Landasan Teori Jaringan (Bab II)</h3>
+
+            <div class="qa-item" data-part="umum">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">6.</span> Apa perbedaan model jaringan Peer-to-Peer dan Client-Server yang digunakan dalam proyek ini?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Pada Peer-to-Peer, setiap komputer terhubung langsung tanpa server pusat dan bisa saling berbagi data secara setara. Sedangkan pada Client-Server (yang diterapkan pada Debian 12 di makalah ini), ada komputer khusus (server) yang menyediakan layanan/data terpusat dan komputer klien (<em>client</em>) yang meminta layanan tersebut.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="umum">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">7.</span> Topologi apa yang digunakan pada rancangan jaringan Anda, dan apa kelebihannya?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Topologi yang digunakan adalah Topologi Star (menggunakan Switch sebagai pusat penghubung) yang dikombinasikan dalam rancangan jaringan lokal. Kelebihannya adalah mudah dikelola, mudah mendeteksi gangguan, dan jika satu komputer klien bermasalah tidak akan memengaruhi komputer lainnya.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="umum">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">8.</span> Apa perbedaan fungsi antara Switch, Hub, dan Router?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Hub meneruskan data ke semua perangkat tanpa membedakan tujuan. Switch meneruskan data secara efisien hanya ke perangkat tujuan berdasarkan MAC Address. Sedangkan Router menghubungkan dua atau lebih jaringan yang berbeda dan mengatur jalur (<em>routing</em>) pengiriman paket data.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="umum">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">9.</span> Apa perbedaan kabel Straight dan Crossover, dan kabel mana yang Anda pakai?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Kabel Straight memiliki susunan warna yang sama di kedua ujungnya (T568A–T568A atau T568B–T568B) dan digunakan untuk menghubungkan perangkat berbeda jenis (seperti PC ke Switch atau Router ke Switch). Kabel Crossover memiliki susunan warna berbeda di kedua ujungnya untuk perangkat sejenis. Dalam topologi ini digunakan kabel Straight (UTP dengan konektor RJ45).</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="umum">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">10.</span> Sebutkan susunan warna kabel UTP standar T568B!</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>(1) Putih Oranye, (2) Oranye, (3) Putih Hijau, (4) Biru, (5) Putih Biru, (6) Hijau, (7) Putih Cokelat, (8) Cokelat.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="umum">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">11.</span> Apa tujuan dilakukannya subnetting pada jaringan?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Untuk membagi jaringan utama menjadi jaringan lebih kecil sesuai kebutuhan alamat IP, sehingga penggunaan IP lebih optimal, mengurangi kemacetan lalu lintas (<em>traffic</em>), mempermudah pengelolaan, dan meningkatkan keamanan.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="umum">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">12.</span> Pada lapisan OSI Layer ke berapa Switch, Router, dan DNS bekerja?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Switch bekerja pada Layer 2 (<em>Data Link Layer</em>) menggunakan MAC Address, Router dan IP Address bekerja pada Layer 3 (<em>Network Layer</em>), sedangkan DNS, HTTP, dan FTP bekerja pada Layer 7 (<em>Application Layer</em>).</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="umum">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">13.</span> Apa perbedaan Private IP dan Public IP?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Private IP digunakan di dalam jaringan lokal (LAN) dan tidak dapat dirutekan langsung ke internet (contoh: <code>192.168.1.10</code>). Public IP adalah alamat IP global yang dapat diakses langsung melalui internet (contoh: <code>8.8.8.8</code>).</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="umum">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">14.</span> Termasuk kelas IPv4 apakah alamat 192.168.13.2 dan 192.168.14.1?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Termasuk Kelas C (rentang <code>192.0.0.0</code> – <code>223.255.255.255</code>), yang memang diperuntukkan bagi jaringan berskala kecil (LAN).</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BAGIAN 2: PERTANYAAN TEKNIS MENDALAM -->
+        <section id="mikrotik-dasar" data-part="teknis">
+            <h2 class="section-title">BAGIAN 2: PERTANYAAN TEKNIS MENDALAM (BAB III PEMBAHASAN)</h2>
+
+            <h3 class="sub-title">A. Topologi &amp; Konfigurasi Dasar MikroTik</h3>
+
+            <div class="qa-item" data-part="teknis">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">15.</span> Sebutkan pembagian IP Address dan fungsi masing-masing port (ether1 sampai ether4) pada MikroTik RB941 Anda!</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <ul>
+                        <li><code>ether1</code> (WAN): <code>192.168.141.112/23</code> (menghubungkan ke internet/gateway <code>192.168.140.1</code>).</li>
+                        <li><code>ether2</code> (console): <code>192.168.12.1/24</code> (menghubungkan ke PC Remote dengan IP <code>192.168.12.2</code>).</li>
+                        <li><code>ether3</code> (server): <code>192.168.13.1/29</code> (menghubungkan ke Server Debian 12 dengan IP <code>192.168.13.2</code>).</li>
+                        <li><code>ether4</code> (LAN): <code>192.168.14.1/24</code> (menghubungkan ke Managed Switch dan Access Point).</li>
+                    </ul>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="teknis">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">16.</span> Mengapa pada konfigurasi IP ether3 (server) Anda menggunakan prefix /29?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Karena segmen server hanya membutuhkan sedikit perangkat (hanya router MikroTik <code>192.168.13.1</code> dan server Debian 12 <code>192.168.13.2</code>). Prefix <code>/29</code> menyediakan 6 alamat IP host yang valid, sehingga lebih hemat dan efisien dibandingkan <code>/24</code>.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="teknis">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">17.</span> Apa fungsi mengaktifkan opsi Allow Remote Requests pada pengaturan DNS MikroTik?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Agar router MikroTik dapat bertindak sebagai DNS Cache/Resolver yang menerima dan memproses permintaan DNS dari perangkat klien yang terhubung ke jaringan lokal.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="teknis">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">18.</span> Apa fungsi konfigurasi Firewall NAT dengan Chain: srcnat dan Action: masquerade?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Untuk menerjemahkan alamat Private IP dari jaringan lokal menjadi Public IP (atau IP WAN pada <code>ether1</code>), sehingga seluruh perangkat klien di jaringan lokal dapat terhubung ke internet secara bersamaan.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="teknis">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">19.</span> Mengapa saat melakukan Reset Configuration pada MikroTik Anda mencentang No Default Configuration?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Agar router bersih sepenuhnya dari skrip konfigurasi bawaan pabrik sehingga tidak terjadi bentrok IP atau aturan firewall bawaan saat kita mengonfigurasi jaringan dari nol.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <h3 class="sub-title" id="vlan-switch">B. VLAN &amp; Konfigurasi Managed Switch</h3>
+
+            <div class="qa-item" data-part="teknis">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">20.</span> Bagaimana pembagian VLAN yang Anda buat pada MikroTik dan Managed Switch?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Dibuat dua VLAN pada interface <code>ether4</code> (LAN), yaitu VLAN ID 10 (<code>vlan1-DHCP</code>) dengan IP <code>192.168.10.1/24</code> untuk klien dinamis, dan VLAN ID 20 (<code>vlan2-STATIC</code>) dengan IP <code>192.168.20.1/24</code> untuk klien statis.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="teknis">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">21.</span> Pada pengaturan 802.1Q VLAN di Switch TP-Link TL-SG105E, mengapa Port 1 diatur sebagai Tagged, sedangkan Port 2 dan Port 3 diatur sebagai Untagged?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Karena Port 1 adalah jalur <em>trunk</em> yang terhubung ke <code>ether4</code> MikroTik sehingga harus membawa lalu lintas data dari kedua VLAN (VLAN 10 dan VLAN 20) secara bersamaan dengan label (<em>tag</em>). Sedangkan Port 2 (untuk VLAN 10) dan Port 3 (untuk VLAN 20) terhubung langsung ke perangkat klien (<em>access port</em>) yang tidak membaca tag VLAN, sehingga diatur Untagged.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="teknis">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">22.</span> Apa fungsi pengaturan 802.1Q PVID Setting pada Switch?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>PVID (Port VLAN ID) berfungsi untuk memberikan identitas VLAN default pada paket data yang masuk ke port untagged dari komputer klien. Port 2 diberi PVID 10 dan Port 3 diberi PVID 20 agar lalu lintas klien langsung diarahkan ke VLAN yang sesuai.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <h3 class="sub-title" id="hotspot-firewall">C. Hotspot, Access Point, &amp; Firewall Blokir Situs</h3>
+
+            <div class="qa-item" data-part="teknis">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">23.</span> Bagaimana alur kerja pengguna smartphone saat terhubung ke Wi-Fi hingga bisa mengakses internet?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Smartphone terhubung ke SSID <code>TP_Rissa</code> (WPA2-PSK) yang dipancarkan Access Point (<code>192.168.14.3</code>). Pengguna akan mendapat IP otomatis dari DHCP/Hotspot (contoh <code>192.168.14.5</code>). Saat membuka browser ke <code>192.168.14.1</code>, muncul halaman login Hotspot MikroTik dan pengguna wajib memasukkan username <code>rissa</code> dan password <code>123</code> sebelum internet terbuka.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="teknis">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">24.</span> Berapa hasil pengujian kecepatan (Speedtest) jaringan Hotspot pada makalah Anda?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Diperoleh kecepatan unduhan (<em>download</em>) sebesar 18,19 Mbps dan kecepatan unggahan (<em>upload</em>) sebesar 10,50 Mbps dengan ping 24 ms.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="teknis">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">25.</span> Jelaskan bagaimana cara Anda memblokir akses ke situs detik.com pada MikroTik!</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Melalui menu IP → Firewall → Filter Rules, dibuat aturan baru dengan Chain: <code>forward</code>, Out. Interface: <code>ether2</code> (console), pada tab Advanced bagian Content diisi <code>detik.com</code>, dan pada tab Action dipilih <code>drop</code>.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="teknis">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">26.</span> Bagaimana cara membuktikan bahwa pemblokiran situs detik.com telah berhasil?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Dengan melakukan pengujian <code>ping detik.com</code> melalui CMD yang menghasilkan pesan <code>Request timed out</code> (100% loss), serta membuka <code>detik.com</code> di browser yang menampilkan pesan <code>This site can't be reached</code>.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <h3 class="sub-title" id="debian-server">D. Instalasi &amp; Layanan Server Debian 12</h3>
+
+            <div class="qa-item" data-part="teknis">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">27.</span> Pada VirtualBox, mengapa pengaturan jaringan (Network Adapter) mesin virtual Debian 12 diubah menjadi Bridged Adapter?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Agar mesin virtual Debian 12 mendapatkan akses langsung ke kartu jaringan fisik komputer host dan berada dalam satu segmen jaringan nyata yang sama dengan router MikroTik (<code>192.168.13.0/29</code>), bukan terisolasi di dalam jaringan virtual NAT.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="teknis">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">28.</span> Mengapa Anda mengganti isi file /etc/apt/sources.list mengarah ke https://tkjsinlui.com?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Karena instalasi menggunakan ISO netinst tanpa mirror internet awal, sehingga repository diarahkan ke Server Repository Debian Lokal (<code>tkjsinlui.com</code>) milik sekolah agar proses pengunduhan dan instalasi paket (<code>openssh-server</code>, <code>vsftpd</code>, <code>apache2</code>, <code>bind9</code>) berjalan jauh lebih cepat tanpa memakan kuota internet.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="teknis">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">29.</span> Apa perubahan keamanan yang Anda lakukan pada konfigurasi SSH Server (/etc/ssh/sshd_config)?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Mengubah nomor port default SSH dari <code>22</code> menjadi <code>1313</code> untuk menghindari pemindaian port otomatis (<em>brute-force</em> dasar), serta mengaktifkan <code>PermitRootLogin yes</code> agar administrator dapat melakukan remote langsung menggunakan akun root.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="teknis">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">30.</span> Sebutkan parameter penting yang Anda ubah pada /etc/vsftpd.conf saat mengonfigurasi FTP Server!</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Mengaktifkan <code>listen=YES</code>, menonaktifkan IPv6 (<code>listen_ipv6=NO</code>), melarang login anonim (<code>anonymous_enable=NO</code>), mengizinkan login user lokal (<code>local_enable=YES</code>), dan mengizinkan unggah/ubah file (<code>write_enable=YES</code>) agar folder website bisa ditransfer via FileZilla.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="teknis">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">31.</span> Mengapa Anda menjalankan perintah chmod 644 /var/www/portofoliorissa/ -R dan chmod 755 /var/www/portofoliorissa/ pada Web Server Apache2?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Untuk mengatur hak akses (<em>permission</em>) agar file-file di dalam website (<code>644</code>) dapat dibaca oleh layanan web server Apache dan pengunjung browser tanpa bisa dimodifikasi sembarangan, sedangkan direktori utamanya (<code>755</code>) dapat diakses dan dieksekusi lintas direktori oleh sistem.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="teknis">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">32.</span> Jelaskan fungsi dari berkas db.rissa dan db.192 pada konfigurasi DNS Server BIND9!</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <ul>
+                        <li><code>db.rissa</code> (Zona Forward): Berfungsi menerjemahkan nama domain <code>rissa.org</code> menjadi alamat IP server <code>192.168.13.2</code> menggunakan A Record.</li>
+                        <li><code>db.192</code> (Zona Reverse): Berfungsi menerjemahkan balik alamat IP <code>192.168.13.2</code> menjadi nama domain <code>rissa.org</code> menggunakan PTR Record.</li>
+                    </ul>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="teknis">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">33.</span> Mengapa pada file named.conf.local nama zona reverse ditulis menjadi "2.13.168.192.in-addr.arpa"?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Karena dalam aturan DNS BIND9, zona reverse ditulis dengan membalik urutan oktet alamat IP server (<code>192.168.13.2</code> dibalik menjadi <code>2.13.168.192</code>) dan diakhiri dengan domain khusus <code>.in-addr.arpa</code>.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="teknis">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">34.</span> Apa fungsi mengubah isi file /etc/resolv.conf menjadi nameserver 192.168.13.2 dan search rissa.org?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Agar sistem operasi Debian 12 mengarahkan setiap permintaan pencarian nama domain (<em>DNS lookup</em>) ke server DNS lokalnya sendiri (<code>192.168.13.2</code>) terlebih dahulu.</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+
+            <div class="qa-item" data-part="teknis">
+                <button type="button" class="qa-trigger" aria-expanded="false">
+                    <span><span class="q-badge">35.</span> Apa perintah di terminal Linux untuk merestart dan mengecek status layanan SSH, FTP, Apache2, dan BIND9?</span>
+                    <span class="qa-arrow">▼</span>
+                </button>
+                <div class="qa-panel">
+                    <p>Menggunakan <code>systemctl restart [nama_layanan]</code> untuk menerapkan perubahan konfigurasi, dan <code>systemctl status [nama_layanan]</code> untuk memastikan statusnya sudah <code>active (running)</code> (contoh: <code>systemctl status bind9</code>).</p>
+                    <div class="qa-footer"><button type="button" class="copy-btn">Salin Jawaban</button></div>
+                </div>
+            </div>
+        </section>
+
+        <div id="emptyMsg" class="empty-msg">
+            Tidak ada pertanyaan atau jawaban yang cocok dengan pencarian atau filter Anda.
+        </div>
+
+        <footer>
+            &copy; 2026/2027 • User — Konsentrasi Keahlian Teknik Komputer dan Jaringan
+        </footer>
+    </main>
+
+    <script>
+        function toggleNav() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        function syncThemeButton() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const icon = document.getElementById('themeIcon');
+            const label = document.getElementById('themeLabel');
+            if (icon && label) {
+                icon.textContent = isDark ? '☀️' : '🌙';
+                label.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            syncThemeButton();
+        }
+
+        syncThemeButton();
+
+        document.querySelectorAll('#sidebar a').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    document.getElementById('sidebar').classList.remove('open');
+                }
+            });
+        });
+
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('#sidebar a[href^="#"]');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(sec => {
+                if (sec.style.display === 'none') return;
+                const top = sec.offsetTop - 120;
+                if (scrollY >= top) {
+                    current = sec.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Accordion toggle
+        document.querySelectorAll('.qa-trigger').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const item = btn.closest('.qa-item');
+                const isOpen = item.classList.toggle('open');
+                btn.setAttribute('aria-expanded', String(isOpen));
+            });
+        });
+
+        // Search & Filter
+        const searchInput = document.getElementById('searchInput');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const expandAllBtn = document.getElementById('expandAll');
+        const collapseAllBtn = document.getElementById('collapseAll');
+        const countLabel = document.getElementById('countLabel');
+        const emptyMsg = document.getElementById('emptyMsg');
+        const qaItems = document.querySelectorAll('.qa-item');
+
+        let currentFilter = 'all';
+
+        function filterQuestions() {
+            const query = searchInput.value.trim().toLowerCase();
+            let visibleCount = 0;
+
+            qaItems.forEach(item => {
+                const partMatch = currentFilter === 'all' || item.dataset.part === currentFilter;
+                const textMatch = !query || item.textContent.toLowerCase().includes(query);
+                if (partMatch && textMatch) {
+                    item.style.display = '';
+                    visibleCount++;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            sections.forEach(sec => {
+                const hasVisible = Array.from(sec.querySelectorAll('.qa-item')).some(i => i.style.display !== 'none');
+                sec.style.display = hasVisible ? '' : 'none';
+            });
+
+            countLabel.textContent = `Menampilkan ${visibleCount} dari ${qaItems.length} soal`;
+            emptyMsg.style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                filterQuestions();
+            });
+        });
+
+        searchInput.addEventListener('input', filterQuestions);
+
+        expandAllBtn.addEventListener('click', () => {
+            qaItems.forEach(item => {
+                if (item.style.display !== 'none') {
+                    item.classList.add('open');
+                    item.querySelector('.qa-trigger').setAttribute('aria-expanded', 'true');
+                }
+            });
+        });
+
+        collapseAllBtn.addEventListener('click', () => {
+            qaItems.forEach(item => {
+                item.classList.remove('open');
+                item.querySelector('.qa-trigger').setAttribute('aria-expanded', 'false');
+            });
+        });
+
+        // Copy answer
+        document.querySelectorAll('.copy-btn').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                const item = btn.closest('.qa-item');
+                const question = item.querySelector('.qa-trigger span:first-child').innerText.trim();
+                const panelClone = item.querySelector('.qa-panel').cloneNode(true);
+                panelClone.querySelector('.qa-footer')?.remove();
+                const answer = panelClone.innerText.trim();
+
+                try {
+                    await navigator.clipboard.writeText(`${question}\nJawaban: ${answer}`);
+                    const original = btn.textContent;
+                    btn.textContent = 'Tersalin!';
+                    setTimeout(() => {
+                        btn.textContent = original;
+                    }, 1400);
+                } catch {
+                    btn.textContent = 'Gagal salin';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

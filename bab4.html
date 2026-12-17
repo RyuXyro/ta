@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bab IV Penutup &amp; Daftar Pustaka - Konfigurasi MikroTik &amp; Debian 12</title>
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #2563eb;
+            --accent: #0ea5e9;
+            --bg-light: #f8fafc;
+            --surface: #ffffff;
+            --card-bg: #f8fafc;
+            --badge-bg: #dbeafe;
+            --sidebar-text: #e2e8f0;
+            --sidebar-heading: #93c5fd;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        [data-theme="dark"] {
+            --primary: #0f172a;
+            --secondary: #3b82f6;
+            --accent: #38bdf8;
+            --bg-light: #090d16;
+            --surface: #111827;
+            --card-bg: #172033;
+            --badge-bg: rgba(59, 130, 246, 0.18);
+            --sidebar-text: #cbd5e1;
+            --sidebar-heading: #60a5fa;
+            --text-dark: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #1e293b;
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.65;
+            display: flex;
+            min-height: 100vh;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* Sidebar Navigation */
+        nav {
+            width: 280px;
+            background: var(--primary);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            overflow-y: auto;
+            padding: 20px;
+            transition: transform 0.3s ease, background-color 0.25s ease;
+            z-index: 1000;
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        nav h2 {
+            font-size: 1.1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+            color: var(--sidebar-heading);
+        }
+
+        .nav-back {
+            display: block;
+            margin-bottom: 14px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .nav-back:hover {
+            background: var(--secondary);
+        }
+
+        nav ul {
+            list-style: none;
+        }
+
+        nav ul li {
+            margin-bottom: 8px;
+        }
+
+        nav ul li a {
+            color: var(--sidebar-text);
+            text-decoration: none;
+            font-size: 0.9rem;
+            display: block;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        nav ul li a:hover,
+        nav ul li a.active {
+            background: var(--secondary);
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Mobile Toggle Button */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 1100;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+        }
+
+        /* Main Content */
+        main {
+            margin-left: 280px;
+            flex: 1;
+            padding: 40px;
+            max-width: 1100px;
+        }
+
+        header {
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            border-left: 6px solid var(--secondary);
+            border-top: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        header .badge {
+            background: var(--badge-bg);
+            color: var(--accent);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .theme-toggle {
+            background: var(--card-bg);
+            color: var(--text-dark);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--secondary);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        section {
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        h2.section-title {
+            color: var(--accent);
+            font-size: 1.35rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 18px;
+        }
+
+        p {
+            margin-bottom: 14px;
+            text-align: justify;
+        }
+
+        .point-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--secondary);
+            padding: 16px 20px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 14px;
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+        }
+
+        .point-number {
+            background: #1e3a8a;
+            color: #ffffff;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .saran-card {
+            border-left-color: var(--accent);
+        }
+
+        .saran-card .point-number {
+            background: #0284c7;
+        }
+
+        ul.pustaka-list {
+            list-style: none;
+        }
+
+        ul.pustaka-list li {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.92rem;
+            padding-left: 24px;
+            text-indent: -24px;
+        }
+
+        ul.pustaka-list li:last-child {
+            border-bottom: none;
+        }
+
+        ul.pustaka-list a {
+            color: var(--accent);
+            text-decoration: none;
+            word-break: break-all;
+        }
+
+        ul.pustaka-list a:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            padding: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            nav {
+                transform: translateX(-100%);
+            }
+
+            nav.open {
+                transform: translateX(0);
+            }
+
+            main {
+                margin-left: 0;
+                padding: 20px;
+                padding-top: 64px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="menu-toggle" type="button" aria-label="Buka Menu Navigasi" onclick="toggleNav()">☰ Menu</button>
+
+    <!-- SIDEBAR NAVIGASI -->
+    <nav id="sidebar">
+        <h2>BAB IV PENUTUP</h2>
+        <a class="nav-back" href="index.html">← Kembali ke Halaman Utama</a>
+        <ul>
+            <li><a href="#kesimpulan">A. Kesimpulan</a></li>
+            <li><a href="#saran">B. Saran</a></li>
+            <li><a href="#daftar-pustaka">Daftar Pustaka</a></li>
+        </ul>
+    </nav>
+
+    <!-- KONTEN UTAMA -->
+    <main>
+        <header>
+            <div class="header-top">
+                <span class="badge">UJI KOMPETENSI KEAHLIAN • TKJ 2026/2027</span>
+                <button id="themeToggle" class="theme-toggle" type="button" aria-label="Ganti Mode Tema" onclick="toggleTheme()">
+                    <span id="themeIcon">🌙</span>
+                    <span id="themeLabel">Dark Mode</span>
+                </button>
+            </div>
+            <h1>BAB IV: PENUTUP</h1>
+            <p>Konfigurasi Jaringan Hotspot Berbasis MikroTik Router untuk Optimalisasi DNS Server pada Debian 12 — Disusun oleh <strong>User</strong></p>
+        </header>
+
+        <!-- A. KESIMPULAN -->
+        <section id="kesimpulan">
+            <h2 class="section-title">A. Kesimpulan</h2>
+            <p>Berdasarkan seluruh tahapan perancangan, konfigurasi, dan pengujian jaringan yang telah dilakukan, penulis dapat mengambil beberapa kesimpulan sebagai berikut:</p>
+
+            <div class="point-card">
+                <div class="point-number">1</div>
+                <div>Penerapan fitur <em>Hotspot</em> pada <em>MikroTik Router</em> dapat membantu mengatur dan mengendalikan akses pengguna ke dalam jaringan melalui sistem autentikasi menggunakan <em>username</em> dan <em>password</em>. Dengan adanya fitur tersebut, penggunaan jaringan menjadi lebih teratur dan dapat mengurangi risiko akses tanpa izin.</div>
+            </div>
+
+            <div class="point-card">
+                <div class="point-number">2</div>
+                <div>Konfigurasi <em>DNS Server</em> menggunakan BIND9 pada sistem operasi Debian 12 memungkinkan proses penerjemahan nama domain menjadi alamat IP melalui pengaturan zona <em>forward</em> dan <em>reverse</em>. Dengan demikian, pengguna dapat mengakses layanan jaringan menggunakan nama domain tanpa harus mengingat alamat IP.</div>
+            </div>
+
+            <div class="point-card">
+                <div class="point-number">3</div>
+                <div>Penggabungan <em>MikroTik Router</em> sebagai pengatur akses jaringan dan Debian 12 sebagai penyedia layanan <em>DNS Server</em> dapat mendukung pengelolaan jaringan komputer secara lebih terstruktur. Kedua perangkat tersebut memiliki fungsi yang saling melengkapi dalam menyediakan akses jaringan dan layanan penerjemahan nama domain.</div>
+            </div>
+
+            <div class="point-card">
+                <div class="point-number">4</div>
+                <div>Melalui kegiatan konfigurasi ini, penulis memperoleh pengetahuan dan pengalaman secara langsung mengenai penerapan fitur <em>Hotspot</em> pada <em>MikroTik Router</em> sebagai sistem autentikasi pengguna jaringan serta konfigurasi <em>DNS Server</em> pada Debian 12 sebagai layanan penerjemahan nama domain menjadi alamat IP.</div>
+            </div>
+        </section>
+
+        <!-- B. SARAN -->
+        <section id="saran">
+            <h2 class="section-title">B. Saran</h2>
+            <p>Berdasarkan proses pengerjaan dan pembahasan dalam makalah ini, penulis menyampaikan beberapa saran sebagai bahan pertimbangan untuk pengembangan jaringan komputer selanjutnya, yaitu:</p>
+
+            <div class="point-card saran-card">
+                <div class="point-number">1</div>
+                <div>Dalam melakukan konfigurasi jaringan, diperlukan ketelitian dan pemahaman terhadap setiap tahapan agar tidak terjadi kesalahan pengaturan yang dapat mengganggu konektivitas antarperangkat maupun kinerja layanan <em>server</em>.</div>
+            </div>
+
+            <div class="point-card saran-card">
+                <div class="point-number">2</div>
+                <div>Dalam melakukan konfigurasi <em>Hotspot</em> pada <em>MikroTik Router</em>, sebaiknya setiap tahapan dilakukan secara teliti agar fitur autentikasi pengguna dapat berjalan sesuai dengan tujuan yang diharapkan.</div>
+            </div>
+
+            <div class="point-card saran-card">
+                <div class="point-number">3</div>
+                <div>Penggabungan <em>MikroTik Router</em> sebagai pengatur akses jaringan dan Debian 12 sebagai penyedia layanan <em>DNS Server</em> dapat mendukung pengelolaan jaringan komputer secara lebih terstruktur. Kedua perangkat tersebut memiliki fungsi yang saling melengkapi dalam menyediakan akses jaringan dan layanan penerjemahan nama domain.</div>
+            </div>
+        </section>
+
+        <!-- DAFTAR PUSTAKA -->
+        <section id="daftar-pustaka">
+            <h2 class="section-title">Daftar Pustaka</h2>
+            <ul class="pustaka-list">
+                <li>Asani. (t.t.). Mikrotik adalah: Pengertian, fungsi, dan cara kerjanya. Asani. <a href="https://asani.co.id/blog/mikrotik-adalah/" target="_blank" rel="noopener noreferrer">https://asani.co.id/blog/mikrotik-adalah/</a></li>
+                <li>Binus University. (2024, Juli). Topologi jaringan: Pengertian, fungsi, dan jenis-jenisnya. BINUS University. <a href="https://binus.ac.id/malang/2024/07/topologi-jaringan-pengertian-fungsi-dan-jenis-jenisnya/" target="_blank" rel="noopener noreferrer">https://binus.ac.id/malang/2024/07/topologi-jaringan-pengertian-fungsi-dan-jenis-jenisnya/</a></li>
+                <li>Dicoding. (t.t.). Apa itu jaringan komputer? Pengertian dan jenisnya. Dicoding Blog. <a href="https://www.dicoding.com/blog/apa-itu-jaringan-komputer-pengertian-dan-jenisnya/" target="_blank" rel="noopener noreferrer">https://www.dicoding.com/blog/apa-itu-jaringan-komputer-pengertian-dan-jenis-jenisnya/</a></li>
+                <li>Holight Optic. (t.t.). Semua jenis kabel patch serat optik. Holight Optic. <a href="https://www.holightoptic.com/id/semua-jenis-kabel-patch-serat-optik/" target="_blank" rel="noopener noreferrer">https://www.holightoptic.com/id/semua-jenis-kabel-patch-serat-optik/</a></li>
+                <li>Kompunesia. (t.t.). Perangkat jaringan komputer. Kompunesia. <a href="https://kompunesia.com/perangkat-jaringan-komputer" target="_blank" rel="noopener noreferrer">https://kompunesia.com/perangkat-jaringan-komputer</a></li>
+                <li>Rumahweb. (t.t.). Server adalah: Pengertian, fungsi, dan jenis-jenisnya. Rumahweb. <a href="https://www.rumahweb.com/journal/server-adalah/" target="_blank" rel="noopener noreferrer">https://www.rumahweb.com/journal/server-adalah/</a></li>
+                <li>Telkom University. (t.t.). Mengenal OSI model 7 layer yang wajib dipahami mahasiswa IT. Telkom University. <a href="https://jakarta.telkomuniversity.ac.id/mengenal-osi-model-7-layer-yang-wajib-dipahami-mahasiswa-it/" target="_blank" rel="noopener noreferrer">https://jakarta.telkomuniversity.ac.id/mengenal-osi-model-7-layer-yang-wajib-dipahami-mahasiswa-it/</a></li>
+                <li>Telkom University. (t.t.). Jenis-jenis kabel jaringan: UTP, STP, dan fiber optic. Telkom University. <a href="https://jakarta.telkomuniversity.ac.id/jenis-jenis-kabel-jaringan-utp-stp-dan-fiber-optic/" target="_blank" rel="noopener noreferrer">https://jakarta.telkomuniversity.ac.id/jenis-jenis-kabel-jaringan-utp-stp-dan-fiber-optic/</a></li>
+                <li>Universitas Diponegoro. (t.t.). Apa itu IP address? Kenali pengertian, fungsi, jenis, dan cara kerjanya. Direktorat Sistem dan Teknologi Informasi UNDIP. <a href="https://dsti.undip.ac.id/apa-itu-ip-address-kenali-pengertian-fungsi-jenis-dan-cara-kerjanya/" target="_blank" rel="noopener noreferrer">https://dsti.undip.ac.id/apa-itu-ip-address-kenali-pengertian-fungsi-jenis-dan-cara-kerjanya/</a></li>
+                <li>Universitas Muhammadiyah Sumatera Utara. (t.t.). 5 layer TCP/IP: Fungsi dan contohnya. FIKTI UMSU. <a href="https://fikti.umsu.ac.id/5-layer-tcp-ip-fungsi-dan-contohnya/" target="_blank" rel="noopener noreferrer">https://fikti.umsu.ac.id/5-layer-tcp-ip-fungsi-dan-contohnya/</a></li>
+            </ul>
+        </section>
+
+        <footer>
+            &copy; 2026/2027 • User — Konsentrasi Keahlian Teknik Komputer dan Jaringan
+        </footer>
+    </main>
+
+    <script>
+        function toggleNav() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        function syncThemeButton() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const icon = document.getElementById('themeIcon');
+            const label = document.getElementById('themeLabel');
+            if (icon && label) {
+                icon.textContent = isDark ? '☀️' : '🌙';
+                label.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            syncThemeButton();
+        }
+
+        syncThemeButton();
+
+        document.querySelectorAll('#sidebar a').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    document.getElementById('sidebar').classList.remove('open');
+                }
+            });
+        });
+
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('#sidebar a[href^="#"]');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(sec => {
+                const top = sec.offsetTop - 120;
+                if (scrollY >= top) {
+                    current = sec.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
